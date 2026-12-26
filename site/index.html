@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Ancient artefacts</title>
+<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. Each has its meaning, history, evidence and sources. Black and white museum-catalogue look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a></nav>
+<div id="hall">
+  <header><div><h1>Ancient artefacts</h1><p>Three objects: how they were made, what they mean, and what we still don’t know.</p></div><button id="true" aria-pressed="false">Show true size</button></header>
+  <div id="shelf">
+    <a href="#then" class="obj" style="--w:244;--h:328;--k:3.42"><img src="hall-mech.webp" alt="The rebuilt Antikythera mechanism: a wooden case with a round bronze dial" width="812" height="1094"><h2>Antikythera mechanism</h2><p class="when">Greek, about 2nd to 1st century BC</p><p>A geared bronze machine that predicted the Sun, Moon and eclipses, more than a thousand years before anything similar is known.</p><span class="go">Open</span></a>
+    <a href="#rosetta" class="obj" style="--w:872;--h:1123"><img src="hall-rosetta.webp" alt="The Rosetta Stone: a broken dark slab covered in three bands of writing" width="871" height="1123"><h2>Rosetta Stone</h2><p class="when">Egyptian, 27 March 196 BC</p><p>One decree in three scripts. It gave scholars the way back into Egyptian writing, which no one had been able to read for some 1,400 years.</p><span class="go">Open</span></a>
+    <a href="#phaistos" class="obj" style="--w:165;--h:161;--k:5.2"><img src="hall-phaistos.webp" alt="The Phaistos Disc: a round clay plaque with a spiral of small stamped pictures" width="760" height="744"><h2>Phaistos Disc</h2><p class="when">Cretan, 2nd millennium BC</p><p>A clay disc stamped with a spiral of 242 small pictures. No one can read it, and nothing else like it has been found.</p><span class="go">Open</span></a>
+  </div>
+  <p id="shelf-note" aria-live="polite"></p>
+</div>
+<div id="room" hidden></div>
+<template id="t-mech">
+<header id="top">
+  <h1>The Antikythera mechanism</h1>
+  <p>Greek astronomical calculator, about 2nd to 1st century BC. National Archaeological Museum, Athens.</p>
+  <nav id="views" aria-label="View"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D model of the mechanism">
+    <canvas id="c"></canvas><div id="tags" aria-hidden="true"><svg><path/></svg></div>
+    <div id="no3d" role="alert" hidden><h2>The 3D view can’t start</h2><p>This app or browser has 3D graphics switched off, often after a graphics fault. Quit it fully and open it again, or open this page in another browser. The readings, gear catalogue and notes still work.</p><button id="retry">Try again</button></div>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+    <div id="story"><p id="say" aria-live="polite"></p><input id="era" type="range" min="0" max="4" step="0.01" value="0" aria-label="From the surviving fragment to the working machine"><div id="stops"></div></div>
+    <div id="hint" hidden><span id="hint-text"></span><button id="lid" hidden>Close the case</button></div>
+    <div id="wheel" role="slider" tabindex="0" aria-label="Crank" aria-valuemin="-1000000" aria-valuemax="1000000" aria-valuenow="0"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="54" class="rim"/><g id="arm"><path d="M0 0V-38" class="bar"/><circle r="6" class="hub"/><circle cy="-38" r="12" class="knob"/></g></svg><span>Crank</span></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="true">Readings</button><button role="tab" id="tab-gears" aria-controls="p-gears" aria-selected="false">Gears</button><button role="tab" id="tab-text" aria-controls="p-text" aria-selected="false">Text</button><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="false">Meaning</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Notes</button></div>
+    <section id="p-read" role="tabpanel" aria-labelledby="tab-read">
+      <div id="date" aria-live="off"><strong id="day"></strong><span id="egypt"></span></div>
+      <div class="steps" id="steps"></div>
+      <div class="jumps" id="jumps"></div>
+      <h2>Dial readings</h2>
+      <p class="note">Select a reading to trace the gears behind it.</p>
+      <div id="reads"></div>
+      <section id="info" aria-live="polite"></section>
+      <h2>Accuracy of the Moon pointer</h2>
+      <p id="check"></p>
+    </section>
+    <section id="p-gears" role="tabpanel" aria-labelledby="tab-gears" hidden>
+      <h2>Gear catalogue</h2>
+      <p class="note">The 35 gears in this model. Select one to find it.</p>
+      <table id="cat"><thead><tr><th>Gear</th><th>Teeth</th><th>One turn</th><th>Evidence</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section id="p-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+      <h2>Back cover</h2>
+      <p class="note">Written on the inside. It describes the dials and pointers, first on the front and then on the back.<a href="#src5" class="ref">5</a><a href="#src6" class="ref">6</a> Line numbers follow source 6. Parts in [brackets] are restored, and every line is broken off.</p>
+      <ol class="lines" id="t-back"></ol>
+      <h3>Lower half, on the back dials</h3>
+      <p class="note">About 25 more broken lines survive here. These are the phrases quoted in the sources used.<a href="#src3" class="ref">3</a><a href="#src6" class="ref">6</a></p>
+      <ol class="lines" id="t-low"></ol>
+      <h2>Front cover</h2>
+      <p class="note">Written on the outside, about the cycles of the planets.<a href="#src5" class="ref">5</a><a href="#src7" class="ref">7</a> The full edition could not be consulted, so only words and numbers reported in other sources are shown. Words are in their basic form, and their places on the plate are not known.</p>
+      <ol class="lines" id="t-front"></ol>
+      <h2>What is known, and what is guessed</h2>
+      <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
+        <tr><td>Bronze covers</td><td>Pieces survive of both<a href="#src5" class="ref">5</a></td></tr>
+        <tr><td>Wooden box</td><td>Traces survive in Fragments A, F and 14<a href="#src5" class="ref">5</a></td></tr>
+        <tr><td>Back cover fixing</td><td>One sliding catch seen in X-rays of Fragment F, so probably a lid that came off<a href="#src5" class="ref">5</a></td></tr>
+        <tr><td>Front cover size</td><td>Unknown. It may have covered only the central dial<a href="#src5" class="ref">5</a></td></tr>
+        <tr><td>Cover size here</td><td>Matched to the model’s dial plates, 186 × 316 mm. Estimates for the original are about 174 × 325 mm<a href="#src6" class="ref">6</a> and 184 mm wide<a href="#src5" class="ref">5</a></td></tr>
+        <tr><td>Height of the text on the plate</td><td>Approximate</td></tr>
+        <tr><td>Wood colour, frame shape, front fixing</td><td>Guessed</td></tr>
+      </tbody></table>
+    </section>
+    <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean" hidden>
+      <h2>Why it matters</h2>
+      <p>It is the oldest geared machine of this complexity known. Nothing comparable is known again for more than a thousand years, until the astronomical clocks of 14th-century Europe.<a href="#src3" class="ref">3</a></p>
+      <p>It shows that Greek makers could turn a theory of the sky into bronze. The Moon does not move at a steady speed, and a pin sliding in a slot copies that change.</p>
+      <h2>What it was for</h2>
+      <p>One turn of a crank moved the Sun, the Moon, a calendar and the dates of possible eclipses together. The back cover describes the dials, like a manual. Who owned it, and whether it was for teaching, display or astrology, is not known.</p>
+      <h2>Who made it</h2>
+      <p>No maker’s name survives. The month names on the calendar are of a type used by Corinth and its colonies. Cicero wrote of similar devices made by Archimedes and Posidonius, but neither can be tied to this one.<a href="#src3" class="ref">3</a></p>
+      <h2>Its journey</h2>
+      <ol class="lines time">
+        <li><b>205 to 60 BC</b><span>Made at some point in this range. The date is still debated.</span></li>
+        <li><b>70 to 60 BC</b><span>Lost with a Roman cargo ship off the island of Antikythera.</span></li>
+        <li><b>1901</b><span>Raised with statues, glass and coins found by sponge divers.</span></li>
+        <li><b>1902</b><span>A gear is noticed in a corroded lump at the museum in Athens.</span></li>
+        <li><b>1971</b><span>Derek de Solla Price and Charalampos Karakalos X-ray all 82 fragments.</span></li>
+        <li><b>2005</b><span>CT scans reveal hidden gears and thousands of letters. The gears in this model come from one of them.</span></li>
+      </ol>
+      <p class="note">History from source 3.</p>
+    </section>
+    <section id="p-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>Evidence</h2>
+      <h3>Fragment A</h3>
+      <p>The surface comes from an X-ray CT scan.<a href="#src1" class="ref">1</a> The published file is a mirror image. Here it is flipped to match museum photographs, levelled, and reduced from 2.76 million triangles to 900,000 on computers and tablets or 150,000 on phones. The scan has no colour. The colours are added, based on photographs.</p>
+      <h3>Recovered gears</h3>
+      <p>Thirteen pieces were cut from the same scan by filling its surface into a solid, then keeping only the metal within each gear’s own radius and depth. Corrosion or a neighbouring part inside that space is included, and missing metal is left missing. Smaller gears hidden in corrosion could not be separated.</p>
+      <p>Teeth were also counted directly from the metal. Two gears, b3 and e1, keep more than half of their edge, and both give 32, as in the model. The other edges are too short or worn to settle a count. For the paired wheels at e and k, the scan does not show which of the two (e5 or e6, k1 or k2) each piece is.</p>
+      <h2>Reconstruction</h2>
+      <h3>Surviving and lost gears</h3>
+      <p>Thirty gears are known from the 82 fragments, and 28 are modelled here. The small gear that turned the Moon ball is not drawn, though the ball does turn. Gear r1, with 63 teeth, has no agreed purpose. Seven more gears are lost. Their tooth counts are those that make the surviving dials work.</p>
+      <h3>Gear positions</h3>
+      <p>Six axles were measured on the scan, then adjusted so that every pair meshes. Axles c, d, e and l are within 1 mm of the measured positions, and f and m within 5 mm. The others are estimates.</p>
+      <h3>Dials</h3>
+      <p>The back dial shows month numbers where the original had month names, and its spirals are drawn running outwards from the bottom. The outer front ring is drawn as the 365-day Egyptian calendar. Recent hole counts favour a 354-day lunar one. The back cover text describes small spheres for the planets on the front dial.<a href="#src5" class="ref">5</a> None of their gearing survives for certain, so they are left out.</p>
+      <h3>Eclipses and dates</h3>
+      <p>Σ marks a lunar eclipse and Η a solar one. The marks were calculated with modern astronomy for the 18 years from 205 BC: <span id="ecl"></span> The original is thought to have marked 38 lunar and 27 solar eclipses in 51 months. The eclipse dial starts at the new Moon of 28 April 205 BC and the calendar dial at that of 23 August 205 BC, as some researchers propose. Other datings exist.</p>
+      <h2>Sources</h2>
+      <ol>
+        <li id="src1">A. Pakzad, <a href="https://zenodo.org/records/10284672">Antikythera Mechanism Main Fragment (CT)</a>, Zenodo. CC BY 4.0; modified as described above. X-ray data courtesy X-Tek Systems (now owned by Nikon Metrology), 2005.</li>
+        <li>T. Freeth and others, <a href="https://www.nature.com/articles/nature05357">Decoding the ancient Greek astronomical calculator known as the Antikythera Mechanism</a>, Nature, 2006.</li>
+        <li id="src3"><a href="https://en.wikipedia.org/wiki/Antikythera_mechanism">Antikythera mechanism</a>, Wikipedia, for a summary of later research.</li>
+        <li>J. Meeus, Astronomical Algorithms, for positions of the Sun and Moon.</li>
+        <li id="src5">T. Freeth and A. Jones, <a href="https://dlib.nyu.edu/awdl/isaw/isaw-papers/4/">The Cosmos in the Antikythera Mechanism</a>, ISAW Papers 4, 2012. CC BY. Used for the box, the covers and the basis of the translation.</li>
+        <li id="src6">A. Voulgaris and others, <a href="https://arxiv.org/abs/2207.12009">The Reconstruction of the Antikythera Mechanism Instruction Manual</a>, arXiv, 2022. Used for the Greek of the back cover, which it reprints from Bitsakis and Jones, Almagest 7.1, 2016, and for sizes. Its longer restorations are left out.</li>
+        <li id="src7">M. Anastasiou and others, <a href="https://www.brepolsonline.net/doi/10.1484/J.ALMAGEST.5.110737">The Front Cover Inscription</a>, Almagest 7.1, 2016. Known here only from its abstract and from source 3, which reports the numbers 462 and 442.</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</template>
+<template id="t-rosetta">
+<header id="top">
+  <h1>The Rosetta Stone</h1>
+  <p>Priests’ decree for Ptolemy V, Egypt, 27 March 196 BC. British Museum, London.</p>
+  <nav id="views" aria-label="View"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D model of the stone">
+    <canvas id="c"></canvas>
+    <div id="no3d" role="alert" hidden><h2>The 3D view can’t start</h2><p>This app or browser has 3D graphics switched off, often after a graphics fault. Quit it fully and open it again, or open this page in another browser. The translation, the comparison, the puzzle and the notes still work.</p><button id="retry">Try again</button></div>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+    <div id="story"><p id="say" aria-live="polite"></p><input id="era" type="range" min="0" max="2" step="0.01" value="0" aria-label="From the broken stone to the whole stele"><div id="stops"></div></div>
+    <div id="hint" hidden><span id="hint-text"></span></div>
+    <button id="chalk" aria-pressed="false">White letters</button>
+    <div id="compare" hidden></div>
+    <div id="crack" hidden></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="false">Translation</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">Story</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <h2>What it says</h2>
+      <p>It is a thank-you to a king, and a list of what he will get in return. Priests from across Egypt met at Memphis, the city where Ptolemy V had just been crowned. He had been king since he was five and was still a boy.<a href="#r1" class="ref">1</a></p>
+      <table><thead><tr><th>The king gave</th><th>The priests gave</th></tr></thead><tbody>
+        <tr><td>Silver and grain for the temples</td><td>A statue of him in every temple</td></tr>
+        <tr><td>Lower taxes, and debts forgiven</td><td>A golden shrine, carried in processions</td></tr>
+        <tr><td>Freedom for prisoners</td><td>Feasts for his birthday and coronation</td></tr>
+        <tr><td>Repairs to temples and shrines</td><td>A five-day festival every new year</td></tr>
+      </tbody></table>
+      <p><button class="link" data-go="read">Read the full translation</button></p>
+      <h2>What it was for</h2>
+      <p>It was a public notice, with one copy for every important temple. The king and the priests each needed something from it.</p>
+      <p><b>The king needed support.</b> His family were Greeks ruling Egypt. Rebels had held much of the south for years, with pharaohs of their own, and others had seized a town in the Delta. He had also lost most of his land abroad.<a href="#r6" class="ref">6</a> The decree shows him as a true Egyptian king, chosen by the gods.</p>
+      <p><b>The priests needed security.</b> They won lower taxes and cancelled debts, and no longer had to travel to Alexandria every year. Carved in stone, that was hard to take back.</p>
+      <p>Historians disagree about who had the upper hand. Some see a reward for loyal priests, others a sign that the priests could now make demands.<a href="#r6" class="ref">6</a></p>
+      <p><b>Three scripts</b> let it speak to everyone who counted: hieroglyphs for the gods, Demotic for Egyptians who could read, and Greek for the government.</p>
+      <h2>Why it matters</h2>
+      <p>The words themselves are ordinary politics. What changed history is that they are written three times.</p>
+      <p>The last known hieroglyphs were carved in AD 394, and after that the knowledge was lost. Scholars could still read Greek, so the stone told them what the other two scripts had to say. From 1822 on, some 3,000 years of Egyptian writing could be read again.</p>
+      <p>It was never meant to be unique. The decree orders a copy for every important temple, and pieces of others have been found. They are how the broken parts of this one can be filled in.<a href="#r1" class="ref">1</a></p>
+      <p><button class="link" data-go="compare">Compare the three scripts</button></p>
+    </section>
+    <section id="p-read" role="tabpanel" aria-labelledby="tab-read" hidden>
+      <h2>The whole decree in English</h2>
+      <p class="note">Select a heading to find that part on the stone.</p>
+      <div id="decree"></div>
+    </section>
+    <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>Who cracked it</h2>
+      <ol class="lines time">
+        <li><b>1802</b><span>Silvestre de Sacy and Johan Åkerblad pick out names in the Demotic text by comparing it with the Greek.</span></li>
+        <li><b>1814 to 1819</b><span>Thomas Young shows that the ringed signs spell Ptolemy, and gets several sounds right. He thinks sounds were used only for foreign names.</span></li>
+        <li><b>January 1822</b><span>Jean-François Champollion sees a copy of the Philae obelisk, which names both Ptolemy and Cleopatra. The two names share signs, so he can test one against the other.</span></li>
+        <li><b>September 1822</b><span>He reads Ramesses and Thutmose, names far older than the Greeks. Sound signs were part of Egyptian all along. His letter to Bon-Joseph Dacier announces it on 27 September.</span></li>
+      </ol>
+      <p>People have argued ever since over how much credit belongs to Young. Champollion’s knowledge of Coptic, the last form of the Egyptian language, was what let him go beyond names.</p>
+      <h2>The stone’s journey</h2>
+      <ol class="lines time">
+        <li><b>196 BC</b><span>Set up in a temple, perhaps at Sais in the Nile Delta.</span></li>
+        <li><b>15th century</b><span>Reused as building stone in a fort at Rashid, which Europeans called Rosetta.</span></li>
+        <li><b>July 1799</b><span>Found there by French soldiers under Pierre-François Bouchard, during Napoleon’s invasion.</span></li>
+        <li><b>1801</b><span>France surrenders in Egypt, and Britain takes the stone under the terms.</span></li>
+        <li><b>1802</b><span>Goes on show at the British Museum, where it has stayed almost ever since.</span></li>
+        <li><b>1917</b><span>Kept in a station of the Post Office railway, 15 metres under London, for two years.</span></li>
+        <li><b>1972</b><span>Lent to the Louvre for one month, to stand beside Champollion’s letter.</span></li>
+      </ol>
+      <h2>Where should it be?</h2>
+      <p>In 2003 Zahi Hawass, then head of Egypt’s antiquities council, asked for it to return, calling it an “icon of our Egyptian identity”. He asked again in 2022. It remains in London, and the British Museum gave Egypt a full-size replica in 2005.<a href="#r1" class="ref">1</a></p>
+    </section>
+    <section id="p-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>What is known, and what is guessed</h2>
+      <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
+        <tr><td>Outline and lettering</td><td>Traced from a front-on copy of the whole inscription<a href="#r2" class="ref">2</a></td></tr>
+        <tr><td>Height and thickness</td><td>Published: 112.3 and 28.4 cm<a href="#r1" class="ref">1</a></td></tr>
+        <tr><td>Width</td><td>Published as 75.7 cm, but the copy is wider for its height, giving 87 cm here. Its round signs are round, so it does not look stretched. The reason is not known</td></tr>
+        <tr><td>Stone colour</td><td>Based on descriptions: dark grey, with a pink vein at the top left. The place of the vein is approximate</td></tr>
+        <tr><td>Sides and back</td><td>The sides were smoothed and the back left rough. Their surface here is invented</td></tr>
+        <tr><td>Lost words</td><td>Mostly known from other copies of the decree. Drawn as plain dashes, not real signs</td></tr>
+        <tr><td>Whole height</td><td>Estimated at 149 cm, with 14 or 15 more lines of hieroglyphs<a href="#r1" class="ref">1</a></td></tr>
+        <tr><td>Rounded top, winged disc</td><td>Likely, from similar stelae such as the Canopus decree of 238 BC. The curve and disc here are guesses</td></tr>
+        <tr><td>Carved scene</td><td>There was probably a scene of the king among the gods. Nothing of it survives, so it is not drawn</td></tr>
+      </tbody></table>
+      <h3>White letters</h3>
+      <p>For most of its time in the museum the letters were filled with white chalk and the surface was waxed, so the stone was thought to be black basalt. Cleaning in 1999 showed it is granodiorite, a dark grey rock like granite.<a href="#r1" class="ref">1</a></p>
+      <h3>The translation</h3>
+      <p>Written for this page by Claude, an AI, from the Greek text, and checked against published translations.<a href="#r3" class="ref">3</a><a href="#r4" class="ref">4</a> No specialist has reviewed it. It is complete, but in plainer sentences than the original. Broken places follow the restorations in those editions.</p>
+      <h3>Matching the scripts</h3>
+      <p>Line numbers follow the published editions.<a href="#r3" class="ref">3</a><a href="#r4" class="ref">4</a> White boxes on the Greek and around the royal name mark the exact words. Elsewhere the whole line is marked. The spelling of Egyptian sounds follows the Berlin edition<a href="#r3" class="ref">3</a>, slightly simplified.</p>
+      <h3>Decode a name</h3>
+      <p>It follows the steps described by E. A. Wallis Budge<a href="#r5" class="ref">5</a>, simplified. Champollion’s real path was longer and used many more names. Signs are turned round to read left to right.</p>
+      <h2>Sources</h2>
+      <ol>
+        <li id="r1"><a href="https://en.wikipedia.org/wiki/Rosetta_Stone">Rosetta Stone</a>, Wikipedia, for measurements, history and the reconstruction.</li>
+        <li id="r2"><a href="https://commons.wikimedia.org/wiki/File:Rosetta_Stone_BW.jpeg">Rosetta Stone BW</a>, Wikimedia Commons. Marked public domain, author unknown.</li>
+        <li id="r3">D. A. Werning, E.-S. Lincke, T. Georgakopoulos, <a href="http://rosettastone.hieroglyphic-texts.net/">The Rosetta Stone online</a>, Humboldt-Universität zu Berlin. CC BY-SA. Used for the Greek text and for matching the three scripts.</li>
+        <li id="r4"><a href="https://www.attalus.org/egypt/rosettastone1.html">Translations of the three texts</a>, Attalus. Used to check line numbers.</li>
+        <li id="r5">E. A. Wallis Budge, <a href="https://www.gutenberg.org/ebooks/48649">The Rosetta Stone</a>, Project Gutenberg. Public domain.</li>
+        <li id="r6"><a href="https://en.wikipedia.org/wiki/Ptolemy_V_Epiphanes">Ptolemy V Epiphanes</a>, Wikipedia, for the revolts, the coronation and the debate over the decree.</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</template>
+<template id="t-phaistos">
+<header id="top">
+  <h1>The Phaistos Disc</h1>
+  <p>Fired clay, Crete, 2nd millennium BC. Heraklion Archaeological Museum.</p>
+  <nav id="views" aria-label="View"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D model of the disc">
+    <canvas id="c"></canvas>
+    <div id="no3d" role="alert" hidden><h2>The 3D view can’t start</h2><p>This app or browser has 3D graphics switched off, often after a graphics fault. Quit it fully and open it again, or open this page in another browser. The signs, the patterns and the notes still work.</p><button id="retry">Try again</button></div>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+    <button id="flip" class="corner">Show side B</button>
+    <div id="story"><p id="say"></p><input id="era" type="range" min="0" max="3" step="0.005" value="3" aria-label="From soft clay to the finished disc"><div id="stops"></div></div>
+    <div id="hint" hidden aria-live="polite"></div>
+    <p id="fontnote" role="status" hidden></p>
+    <div id="compare" hidden><div class="in">
+      <h2>Can it be read?</h2>
+      <p>Not so far. Here is what can be worked out, and what is missing.</p>
+      <h2>What kind of writing it might be</h2>
+      <p>Count the different signs. An alphabet needs few and a script of whole words needs hundreds. The disc falls in between, close to scripts where each sign is a syllable, such as “ka” or “to”.<a href="#r2" class="ref">2</a></p>
+      <div class="scroller"><table class="kinds bars"><thead><tr><th>Script</th><th>Different signs</th><th>How it works</th></tr></thead><tbody><tr><th>Greek alphabet</th><td class="bar"><i style="--v:3.4"></i><b>24</b></td><td>One sign for each sound</td></tr><tr><th>Phaistos Disc</th><td class="bar"><i style="--v:6.4"></i><b>45</b></td><td>Perhaps a few more signs were never used here</td></tr><tr><th>Linear B</th><td class="bar"><i style="--v:12.4"></i><b>87</b></td><td>One sign for each syllable, plus pictures for goods</td></tr><tr><th>Egyptian hieroglyphs</th><td class="bar"><i style="--v:100.0"></i><b>about 700</b></td><td>Sounds, whole words and hints. Roughly 700 in common use</td></tr></tbody></table></div>
+      <h2>Why that is not enough</h2>
+      <p>There is too little of it, and nothing to compare it with. The Rosetta Stone came with a Greek text that scholars could already read. The disc has no partner, and no one knows its language.</p>
+      <div class="scroller"><table class="kinds"><thead><tr><th>Script</th><th>How much survives</th><th>Result</th></tr></thead><tbody><tr><th>Phaistos Disc</th><td>242 signs, on one object</td><td>Unread</td></tr><tr><th>Linear A</th><td>About 7,400 signs, on some 1,400 objects</td><td>Unread</td></tr><tr><th>Linear B</th><td>Some 6,000 inscriptions</td><td>Read in 1952. The language is an early form of Greek</td></tr></tbody></table></div>
+      <h2>Same disc, many answers</h2>
+      <p>Dozens of people say they have read it. These are a few of the claims. They cannot all be right, and none has been accepted.<a href="#r2" class="ref">2</a></p>
+      <div class="scroller"><table class="kinds claims"><thead><tr><th>Year</th><th>Who</th><th>Reading</th></tr></thead><tbody><tr><td>1911</td><td>George Hempl</td><td>Greek</td></tr><tr><td>1914</td><td>Albert Cuny</td><td>Egyptian</td></tr><tr><td>1959</td><td>Benjamin Schwartz</td><td>Mycenaean Greek</td></tr><tr><td>1976</td><td>Vladimir Georgiev</td><td>Hittite, read from the centre outwards</td></tr><tr><td>1992</td><td>Kjell Aartun</td><td>A Semitic language, read outwards</td></tr><tr><td>2004</td><td>Winfried Achterberg and others</td><td>Luwian</td></tr><tr><td>2005</td><td>Helène Whittaker</td><td>Not writing: a small copy of a board game</td></tr><tr><td>2007</td><td>Gareth Owens</td><td>Indo-European, compared with Linear A</td></tr></tbody></table></div>
+      <h2>What would settle it</h2>
+      <p>A second object with the same script, best of all with a text in a known language beside it. With only 242 signs, almost any language can be made to fit if you may choose the sounds freely.</p>
+      <p><button class="link" data-go="find">Look for the patterns yourself</button></p>
+    </div></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-signs" aria-controls="p-signs" aria-selected="false">Signs</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">Story</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <h2>What it is</h2>
+      <p>A disc of baked clay, a little wider than a hand, with a spiral of small pictures on both sides. There are heads, birds, fish, a ship, a cat and flowers: 242 signs in 61 groups.<a href="#r1" class="ref">1</a></p>
+      <h2>What it says</h2>
+      <p>Nobody knows. Neither the script nor the language is known. Most scholars think it is writing, read from the edge to the centre.</p>
+      <p><button class="link" data-go="read">Can it be read?</button></p>
+      <h2>Why it matters</h2>
+      <p><b>It was printed, in a way.</b> The signs were not drawn. Someone made a stamp for each of the 45 signs and pressed them into soft clay again and again. That is the main idea behind printing with movable type, some 3,000 years before Gutenberg.</p>
+      <p><b>It stands alone.</b> Making 45 stamps for one disc is a lot of work, so there may once have been more. None has been found.</p>
+      <p><b>It shows the limit of what we can know.</b> The Rosetta Stone was broken but could be read. This is almost perfect, and cannot.</p>
+      <h2>What it might have been for</h2>
+      <p>Suggestions include a prayer, a hymn, a story, a call to arms and a board game.<a href="#r1" class="ref">1</a> It was found in a store room by a palace, among ash and burnt cattle bones, which makes some think of ritual. That is a guess.</p>
+    </section>
+    <section id="p-signs" role="tabpanel" aria-labelledby="tab-signs" hidden>
+      <h2>Patterns</h2>
+      <div id="patterns"></div>
+      <section id="what" aria-live="polite"></section>
+      <h2>The 45 signs</h2>
+      <p class="note">Select a sign here, or tap one on the disc.</p>
+      <div id="signs"></div>
+      <h2>The whole text</h2>
+      <p class="note">Unrolled to read left to right, so the pictures face the other way from the disc. A ? is too damaged to read.</p>
+      <div id="text"></div>
+    </section>
+    <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>How it was found</h2>
+      <ol class="lines time">
+        <li><b>2nd millennium BC</b><span>Made during the Minoan age on Crete. Many date it to between 1850 and 1600 BC. Others put it as late as the 1300s BC.</span></li>
+        <li><b>3 July 1908</b><span>The Italian archaeologist Luigi Pernier finds it, unbroken, in a basement room beside the palace of Phaistos in southern Crete.</span></li>
+        <li><b>1909</b><span>Arthur Evans, who was digging at Knossos, numbers the signs from 1 to 45. His numbers are still used.</span></li>
+        <li><b>1934</b><span>A bronze axe is found in a cave at Arkalochori, on Crete. A few of its signs look like those on the disc.<a href="#r3" class="ref">3</a></span></li>
+        <li><b>1955 and 1965</b><span>A clay sealing and a bowl turn up at Phaistos, each with a sign almost the same as the disc’s “comb”.</span></li>
+        <li><b>2008</b><span>The signs join Unicode, the standard set of characters that computers use. That is how this page can type them.</span></li>
+      </ol>
+      <h2>Is it a fake?</h2>
+      <p>Because nothing else like it is known, some have asked whether it was made in 1908. The clay has never been dated by laboratory tests. But objects dug up years later carry matching signs, which a forger could not have known about, so archaeologists now generally accept it as genuine.<a href="#r1" class="ref">1</a></p>
+      <h2>Made on Crete?</h2>
+      <p>Early scholars thought it came from abroad, because the pictures look unlike other Minoan art. Later finds on the island have made a local origin more likely.<a href="#r1" class="ref">1</a></p>
+    </section>
+    <section id="p-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>What is known, and what is guessed</h2>
+      <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
+        <tr><td>Size</td><td>Published: 15.8 to 16.5 cm across, 1.6 to 2.1 cm thick. Slightly egg-shaped, with side A a little hollow and side B a little domed<a href="#r1" class="ref">1</a></td></tr>
+        <tr><td>Order of the signs</td><td>The standard transcription, by Evans’s numbers. This page’s counts match the published ones<a href="#r1" class="ref">1</a></td></tr>
+        <tr><td>Place of the signs</td><td>The start of each group was judged by eye from museum photographs.<a href="#r4" class="ref">4</a><a href="#r5" class="ref">5</a> Signs are spaced evenly inside each group, so they can be a few millimetres out</td></tr>
+        <tr><td>Shape of the signs</td><td>Modern drawings from a computer font, not traced from the clay.<a href="#r6" class="ref">6</a> The real stamps have finer detail</td></tr>
+        <tr><td>Turned signs</td><td>A few signs sit at other angles on the real disc. Only the two upside-down hides in group A29 are shown that way here</td></tr>
+        <tr><td>Clay, dents, colour</td><td>Based on photographs. The small marks are invented</td></tr>
+        <tr><td>Stamping and firing</td><td>Known from the clay: signs overlap, some were wiped out and stamped again, and the baking is even</td></tr>
+        <tr><td>Side A first</td><td>A custom, not a fact. No one knows which side came first</td></tr>
+        <tr><td>Spiral line</td><td>Drawn here as the signs go in. The real order of line and signs is not shown exactly</td></tr>
+      </tbody></table>
+      <h3>Names of the signs</h3>
+      <p>“Plumed head”, “cat” and the rest are nicknames that scholars gave them, often from a slight likeness. They are not translations.<a href="#r1" class="ref">1</a></p>
+      <h3>One damaged sign</h3>
+      <p>One sign in group A8 is broken away. It is shown as a faint blank here, and as a ? in the text.</p>
+      <h3>Scratched strokes</h3>
+      <p>Eighteen groups end with a short stroke scratched under the last sign. It may mark the end of a phrase. One of them, in A24, may be only a crack.</p>
+      <h2>Sources</h2>
+      <ol>
+        <li id="r1"><a href="https://en.wikipedia.org/wiki/Phaistos_Disc">Phaistos Disc</a>, Wikipedia, for measurements, the find, the transcription and the debates.</li>
+        <li id="r2"><a href="https://en.wikipedia.org/wiki/Phaistos_Disc_decipherment_claims">Phaistos Disc decipherment claims</a>, <a href="https://en.wikipedia.org/wiki/Linear_A">Linear A</a> and <a href="https://en.wikipedia.org/wiki/Linear_B">Linear B</a>, Wikipedia.</li>
+        <li id="r3"><a href="https://en.wikipedia.org/wiki/Arkalochori_Axe">Arkalochori Axe</a>, Wikipedia.</li>
+        <li id="r4"><a href="https://commons.wikimedia.org/wiki/File:Δίσκος_της_Φαιστού_πλευρά_Α_6380.JPG">Photograph of side A</a>, Wikimedia Commons. Looked at for positions, not copied.</li>
+        <li id="r5"><a href="https://commons.wikimedia.org/wiki/File:Δίσκος_της_Φαιστού_πλευρά_B_6381.JPG">Photograph of side B</a>, Wikimedia Commons. Looked at for positions, not copied.</li>
+        <li id="r6"><a href="https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2">Noto Sans Symbols 2</a>, Google Fonts. Open Font Licence.</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</template>
+<script type="module" src="main.js"></script>
+<script src="app-update.js" defer></script>
+</body></html>
