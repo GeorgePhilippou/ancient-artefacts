@@ -31,5 +31,6 @@ for(const [n,w,h,d] of [['mac',1440,900,1],['ipad',834,1210,1],['ipadL',1210,834
  await p.click('#tab-mean');await p.click('#p-mean .ref >> nth=0');await p.waitForTimeout(200);assert(await p.isVisible('#r1')&&await p.isVisible('#crack'));
  // from room to room and back
  await p.click('#museum [data-k=mech]');await p.waitForFunction('window.__m',null,{timeout:20000});await p.waitForTimeout(700);assert(await p.isVisible('#wheel')===false);await p.click('#museum [data-k=rosetta]');await p.waitForTimeout(500);assert(await p.isVisible('#story'));await p.click('#museum a:first-child');await p.waitForTimeout(200);assert(await p.isVisible('#shelf'));await p.click('#museum [data-k=mech]');await p.waitForTimeout(800);await shot('mech-again');
+ {const q=await p.evaluate(()=>{const a=o=>{let lo=1e9,hi=-1e9;o.updateMatrixWorld(true);o.traverse(m=>{if(!m.geometry)return;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;lo=Math.min(lo,b.min.z+m.position.z);hi=Math.max(hi,b.max.z+m.position.z)});return[lo,hi]};return{stone:a(__r.stone),stele:a(__r.stele)}});const t=q.stone[1]-q.stone[0];assert(t>280&&t<=284.01&&q.stone[0]>=q.stele[0]-.01,'thickness '+JSON.stringify(q));if(n==='mac')console.log('stone is',t.toFixed(1),'mm thick')}
  console.log(n,'errors',errs);await p.close()}
 await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});
