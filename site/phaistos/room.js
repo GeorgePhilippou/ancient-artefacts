@@ -2,11 +2,11 @@ import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { NAMES, GROUPS, glyph } from './text.js';
 const root = document.getElementById('room-phaistos'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// the signs come from a web font: wait a little for it, then carry on and redraw when it arrives
+// the lists of signs use a web font; the disc itself does not
 const sheet = () => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&display=swap'; l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.append(l); });
-let styled = false; const signs = async () => { for (let n = 0; n < 8; n++) { try { styled ||= await sheet(); const all = await Promise.all(NAMES.map((_, i) => document.fonts.load('40px "Noto Sans Symbols 2"', glyph(i + 1)))); if (all.every(x => x.length)) return true; } catch {} await new Promise(r => setTimeout(r, 400 * 2 ** n)); } return false; };
-const coming = signs(), ready = await Promise.race([coming, new Promise(r => setTimeout(r, 1200))]);
-const { SIGNS, LAST, face, build, font } = await import('./disc.js'); font.ready = !!ready;
+let styled = false; (async () => { for (let n = 0; n < 8; n++) { try { styled ||= await sheet(); const all = await Promise.all(NAMES.map((_, i) => document.fonts.load('40px "Noto Sans Symbols 2"', glyph(i + 1)))); if (all.every(x => x.length)) return true; } catch {} await new Promise(r => setTimeout(r, 400 * 2 ** n)); } return false; })().then(ok => { $('fontnote').hidden = ok; });
+import { SIGNS, LAST, face, build } from './disc.js';
+import { sides } from './sides.js';
 const canvas = $('c'), stage = $('stage'); let view = 'make', era = 3, eraTo = null, dirty = true, camTo = null, spin = 0, spinTo = 0, lit = null, pick = null, has3D = true, gl;
 const trouble = on => { $('no3d').hidden = !on; };
 try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, render() {} }; }
@@ -14,7 +14,7 @@ canvas.addEventListener('webglcontextlost', () => trouble(true)); canvas.addEven
 gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 20, 4000), orbit = new OrbitControls(cam, canvas); orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.minDistance = 120; orbit.maxDistance = 1500; orbit.addEventListener('change', () => dirty = true);
 const lamp = (c, p, ...at) => { const l = new THREE.DirectionalLight(c, p); l.position.set(...at); cam.add(l); }; scene.add(cam, new THREE.AmbientLight('#fff', .55)); lamp('#fff1dc', 3.6, -1.6, 1.3, .75); lamp('#e4ecff', .7, 1.5, -.4, .9);
-const A = face('A'), B = face('B'), disc = build(A, B); scene.add(disc);
+const [A, B] = await Promise.all([face('A'), face('B')]), disc = build(A, B); scene.add(disc);
 
 /* making it: 0 soft clay, 1 side A stamped, 2 side B stamped, 3 fired */
 const STAGES = ['Soft clay', 'Side A', 'Side B', 'Fired'], ease = k => k * k * (3 - 2 * k), clamp = v => Math.min(1, Math.max(0, v));
@@ -26,14 +26,14 @@ function turn(side) { spinTo = side * Math.PI; $('flip').textContent = side ? 'S
 $('flip').onclick = () => turn(spinTo ? 0 : 1);
 
 /* views */
-const VIEWS = { make: ['How it was made', 'phaistos', 'mean'], find: ['Find a sign', 'phaistos-signs', 'signs'], read: ['Can it be read?', 'phaistos-read', 'mean'] }, TABS = ['mean', 'signs', 'story', 'notes'];
+const VIEWS = { make: ['How it was made', 'phaistos', 'mean'], find: ['Find a sign', 'phaistos-signs', 'signs'], sides: ['Side by side', 'phaistos-sides', 'mean'], read: ['Can it be read?', 'phaistos-read', 'mean'] }, flat = () => view === 'read' || view === 'sides', TABS = ['mean', 'signs', 'story', 'notes'];
 function frame(now) {
-  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const pane = view === 'read' ? 0 : $(view === 'make' ? 'story' : 'hint').offsetHeight, tan = Math.tan(cam.fov * Math.PI / 360); if (pane) cam.setViewOffset(w, h, 0, pane / 2, w, h); else cam.clearViewOffset();
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const pane = flat() ? 0 : $(view === 'make' ? 'story' : 'hint').offsetHeight, tan = Math.tan(cam.fov * Math.PI / 360); if (pane) cam.setViewOffset(w, h, 0, pane / 2, w, h); else cam.clearViewOffset();
   const d = Math.max(86 / tan * h / Math.max(120, h - pane - 40), 88 / tan / cam.aspect) + 10, pos = new THREE.Vector3(...(view === 'make' ? [-.2, .16, 1] : [0, 0, 1])).normalize().multiplyScalar(d); if (now || calm) { cam.position.copy(pos); orbit.target.set(0, 0, 0); camTo = null; } else camTo = pos; dirty = true;
 }
 const showTab = k => { for (const x of TABS) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } root.querySelector('aside').scrollTop = 0; };
 function setView(v, now) {
-  view = v; eraTo = null; $('story').hidden = v !== 'make'; $('hint').hidden = v !== 'find'; $('compare').hidden = v !== 'read'; $('scale').hidden = $('flip').hidden = v === 'read' || !has3D; root.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); showTab(VIEWS[v][2]);
+  view = v; eraTo = null; $('story').hidden = v !== 'make'; $('hint').hidden = v !== 'find'; $('compare').hidden = v !== 'read'; $('sides').hidden = v !== 'sides'; if (v === 'sides' && !$('sides').firstChild) sides($('sides')); $('scale').hidden = $('flip').hidden = flat() || !has3D; root.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); showTab(VIEWS[v][2]);
   if (v === 'find' && !pick) choose('refrain', true); if (v !== 'find') choose(null, true); if (v === 'make') setEra(era); paint(); frame(now);
 }
 $('views').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}">${v[0]}</button>`).join('');
@@ -68,7 +68,7 @@ function choose(k, quiet) {
 }
 $('p-signs').onclick = e => { const b = e.target.closest('button'), i = e.target.dataset.i; if (b) choose(b.dataset.p ?? b.dataset.n); else if (i && SIGNS[i].n) choose(String(SIGNS[i].n)); };
 { let from = null; canvas.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; camTo = null; }); const ray = new THREE.Raycaster();       // a tap on the disc picks the sign under it
-  canvas.addEventListener('pointerup', e => { if (view !== 'find' || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = ray.intersectObject(disc)[0]; if (!h?.uv) return; const s = h.object === disc.children[0] ? 'A' : 'B', x = (h.uv.x - .5) / .485, y = (.5 - h.uv.y) / .485, k = SIGNS.filter(k => k.side === s && k.n).map(k => [Math.hypot(k.x - x, k.y - y) / k.size, k]).sort((p, q) => p[0] - q[0])[0]; if (k[0] < .7) choose(String(k[1].n)); }); }
+  canvas.addEventListener('pointerup', e => { if (view !== 'find' || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = ray.intersectObject(disc)[0]; if (!h?.uv) return; const s = h.object === disc.children[0] ? 'A' : 'B', k = (s === 'A' ? A : B).pick((h.uv.x - .5) / .485, (.5 - h.uv.y) / .485); if (k?.n) choose(String(k.n)); }); }
 
 /* loop */
 let bar = '', prev = performance.now();
@@ -80,9 +80,7 @@ function tick(now) {
   if (eraTo !== null) { const d = eraTo - era, st = dt * .35 * Math.max(1, Math.abs(d)); setEra(Math.abs(d) <= st ? eraTo : era + Math.sign(d) * st); if (era === eraTo) eraTo = null; }
   if (spin !== spinTo) { const d = spinTo - spin; spin = Math.abs(d) < .004 ? spinTo : spin + d * (1 - Math.exp(-dt * 6)); dirty = true; }
   if (camTo) { cam.position.lerp(camTo, 1 - Math.exp(-dt * 5)); if (cam.position.distanceTo(camTo) < .5) camTo = null; dirty = true; }
-  orbit.update(); if (dirty && view !== 'read') { dirty = false; draw(); }
+  orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
 }
-const note = m => { $('fontnote').textContent = m; $('fontnote').hidden = !m; };
-if (!ready) { note('The signs are still loading.'); coming.then(ok => { if (ok) { font.ready = true; key = ''; A.fresh(); B.fresh(); paint(); note(''); } else note('The sign font could not load, so the signs are blank. Check the connection and open the page again.'); }); }
 setView(Object.keys(VIEWS).find(k => VIEWS[k][1] === location.hash.slice(1)) ?? 'make', true); size(); requestAnimationFrame(tick);
-if (new URLSearchParams(location.search).has('debug')) window.__p = { font, setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); spin = spinTo; draw(); }, turn: s => { turn(s); spin = spinTo; draw(); }, cam, orbit, draw, SIGNS, run };
+if (new URLSearchParams(location.search).has('debug')) window.__p = { setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); spin = spinTo; draw(); }, turn: s => { turn(s); spin = spinTo; draw(); }, cam, orbit, draw, SIGNS, run };

@@ -3,6 +3,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { W, H, OUTLINE } from './shape.js';
 import { SCRIPTS, EDGE, WORDS } from './text.js';
 import { DECREE } from './decree.js';
+import { GREEK_TEXT } from './greek.js';
 import { crack } from './crack.js';
 
 const root = document.getElementById('room-rosetta'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,9 +88,9 @@ for (const shape of [body, new THREE.Shape(arch)]) {
 
 /* views */
 const STAGES = [['Today', 'The stone as it is now: 112 cm tall, with its top and its lower right corner broken away.'], ['Corners filled', 'The sides and lower corner put back. Other copies of the decree give most of the lost words.'], ['Whole stele', 'About 149 cm tall, with 14 or 15 more lines of hieroglyphs. The rounded top and winged disc are guesses.']];
-const VIEWS = { whole: ['Broken to whole', 'rosetta', 'mean'], read: ['Translation', 'rosetta-read', 'read'], compare: ['Compare scripts', 'rosetta-compare', 'mean'], code: ['Decode a name', 'rosetta-code', 'story'] };
+const VIEWS = { whole: ['Broken to whole', 'rosetta', 'mean'], read: ['Translation', 'rosetta-read', 'read'], sides: ['Side by side', 'rosetta-sides', 'mean'], compare: ['Compare scripts', 'rosetta-compare', 'mean'], code: ['Decode a name', 'rosetta-code', 'story'] };
 const target = new THREE.Vector3();
-const flat = () => view === 'code' || view === 'compare';
+const flat = () => view === 'code' || view === 'compare' || view === 'sides';
 function frame(now) {
   const w0 = stage.clientWidth, h0 = stage.clientHeight; if (!w0 || !h0) return; const pane = flat() ? 0 : $(view === 'whole' ? 'story' : 'hint').offsetHeight, tan = Math.tan(cam.fov * Math.PI / 360), k = Math.min(1, Math.max(0, era - 1));
   stage.style.setProperty('--cap', pane + 'px'); if (pane) cam.setViewOffset(w0, h0, 0, pane / 2, w0, h0); else cam.clearViewOffset();
@@ -109,7 +110,7 @@ function setEra(s) {
 const showTab = k => { for (const x of ['mean', 'read', 'story', 'notes']) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } root.querySelector('aside').scrollTop = 0; };
 function setChalk(on) { if (chalk === on) return; chalk = on; $('chalk').setAttribute('aria-pressed', on); paintFace(); }
 function setView(v, now) {
-  view = v; zoom = null; eraTo = null; $('story').hidden = v !== 'whole'; $('hint').hidden = v !== 'read'; $('crack').hidden = v !== 'code'; $('compare').hidden = v !== 'compare'; $('chalk').hidden = flat() || !has3D; $('scale').hidden = flat() || !has3D;
+  view = v; zoom = null; eraTo = null; $('story').hidden = v !== 'whole'; $('hint').hidden = v !== 'read'; $('crack').hidden = v !== 'code'; $('compare').hidden = v !== 'compare'; $('sides').hidden = v !== 'sides'; $('chalk').hidden = flat() || !has3D; $('scale').hidden = flat() || !has3D;
   root.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); showTab(VIEWS[v][2]);
   stele.visible = v === 'whole'; if (v === 'read') setChalk(true); else if (v === 'whole') setChalk(false);
   if (v !== 'read') choose(null); if (v === 'compare') compare(word); tell(); frame(now);
@@ -161,6 +162,8 @@ function slice(box, s, { lines, box: b }) {
   }
   requestAnimationFrame(() => { box.scrollLeft = goal !== null ? goal * z - Math.max(10, (box.clientWidth - (b[1] - b[0]) * z) / 2) : S.rtl ? 1e5 : 0; });
 }
+{ let i = 0; $('sides').innerHTML = `<div class="in"><h2>Side by side</h2><p>The whole decree, part by part: the Greek, then the same part in plain English. Words in [brackets] are broken off the stone and were restored by editors.<a href="#r3" class="ref">3</a> For the two Egyptian scripts, <button class="link" data-v="compare">compare chosen words</button> or <button class="link" data-v="read">find each part on the stone</button>.</p>` +
+  DECREE.map(([title, list]) => `<h2>${title}</h2>` + list.map(() => { const p = PARTS[i]; return `<article class="pair"><h3>${p.title}<small>${span(p.greek)}</small></h3><p class="gk" lang="grc">${GREEK_TEXT[i++].replace(/\[(.*?)\]/g, '<i>[$1]</i>')}</p><p>${p.en}</p></article>`; }).join('')).join('') + '</div>'; $('sides').onclick = e => { const v = e.target.dataset.v; if (v) { history.replaceState(null, '', '#' + VIEWS[v][1]); setView(v); } }; }
 const game = crack($('crack'));
 
 /* loop */

@@ -5,6 +5,7 @@ import { START, EPOCH, SYNODIC, ECLIPSES } from './start.js';
 import { sky, fromJD, toJD, phaseTime } from './sky.js';
 import { ZODIAC, EGYPT, PLATE } from './faces.js';
 import { build, FOUND } from './machine.js';
+import { words as inscriptions } from './words.js';
 import { buildCovers, MANUAL, LOWER, FRONT_WORDS } from './covers.js';
 
 const root = document.getElementById('room-mech'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +44,7 @@ const STAGES = [
   ['Overlay', 'The modelled gears laid over the real ones. Fragment A holds 27 of the 30 known gears.'],
   ['Rebuilt', 'The complete gearing. Seven lost gears are shown in pale green, and gear o1 comes from Fragment B.'],
   ['Working', 'The case and dials in place. Turn the crank to move the Sun, Moon, calendar and eclipse pointers.']];
-const VIEWS = { then: ['Fragment to machine', [.2, .08, 1], 1, 1], real: ['Real gears', [.05, .06, 1], 2, 0], front: ['Front dial', [.22, .1, 1], 1, 1], gears: ['Gearing', [.3, .14, 1], 1, 0], apart: ['Exploded', [1, .32, .95], 6.5, 0], back: ['Back dial', [-.18, .1, -1], 1, 1], covers: ['Covers', [0, .02, 1], 1, 1] };
+const VIEWS = { then: ['Fragment to machine', [.2, .08, 1], 1, 1], real: ['Real gears', [.05, .06, 1], 2, 0], front: ['Front dial', [.22, .1, 1], 1, 1], gears: ['Gearing', [.3, .14, 1], 1, 0], apart: ['Exploded', [1, .32, .95], 6.5, 0], back: ['Back dial', [-.18, .1, -1], 1, 1], covers: ['Covers', [0, .02, 1], 1, 1], words: ['Side by side', [.22, .1, 1], 1, 1] };
 const CAPTION = { real: 'The metal of 13 real gears, separated digitally and laid out at one scale, seen from the front. Select a piece for details.', front: 'Zodiac and calendar dial with the Sun and Moon pointers. Drag the handle to turn the machine.', gears: 'The gearing with the case removed. Lost gears are pale green. Select a gear for details.', apart: 'The gears spread apart along their axles. Select a gear for details.', back: 'The 19‑year calendar dial (top) and the 18‑year eclipse dial (bottom).', covers: 'Front cover (left) and the inside of the back cover (right). Dark letters survive, red ones are restored. Select a cover to enlarge it.' };
 const NARROW = () => stage.clientWidth < stage.clientHeight * 1.15;
 let covers = null, lid = 0, lidTo = 0, near = null;
@@ -79,6 +80,7 @@ function setEra(s) {
 function setView(v, now) {
   mc.story(v === 'then' ? era : v === 'real' ? -1 : STAGE_END); if (v === 'covers' && !covers) { covers = buildCovers(Math.min(8, Math.floor(gl.capabilities.maxTextureSize / PLATE.h))); scene.add(covers.root); }
   $('hint-text').textContent = CAPTION[v] ?? ''; $('lid').hidden = v !== 'covers'; $('lid').textContent = 'Close the case'; near = null; lidTo = 0; if (v === 'covers') showTab('text'); else if (!$('p-text').hidden) showTab('read'); $('story').hidden = v !== 'then'; $('hint').hidden = v === 'then'; $('wheel').hidden = v === 'real' || v === 'covers' || (v === 'then' && era < 3.95); eraTo = null;
+  $('compare').hidden = v !== 'words'; if (v === 'words' && !$('compare').firstChild) inscriptions($('compare')); if (v === 'words') $('wheel').hidden = true;
   view = v; setLid(0); spreadTo = VIEWS[v][2]; if (now || calm) { spread = spreadTo; mc.explode(spread); }
   const cased = !!VIEWS[v][3]; if (v !== 'then' && v !== 'real') mc.front.visible = mc.back.visible = mc.wood.visible = cased;
   $('views').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); frame(v, now); paint();
@@ -194,7 +196,8 @@ W.onpointerup = W.onpointercancel = () => last = null;
 W.onkeydown = e => { const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: SYNODIC, PageDown: -SYNODIC }[e.key]; if (s) { e.preventDefault(); stop(); used(); set(t + s); } };
 
 /* side panel */
-const showTab = k => { for (const x of ['read', 'gears', 'text', 'mean', 'notes']) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } if (k === 'gears') $('cat').before($('info')); else if (k === 'read') $('reads').after($('info')); $('tabs').parentElement.scrollTop = 0; };
+const showTab = k => { for (const x of ['read', 'gears', 'text', 'mean', 'story', 'notes']) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } if (k === 'gears') $('cat').before($('info')); else if (k === 'read') $('reads').after($('info')); $('tabs').parentElement.scrollTop = 0; };
+root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.go); setView(b.dataset.go); });
 $('tabs').onclick = e => { if (e.target.id) showTab(e.target.id.slice(4)); };
 $('tabs').onkeydown = e => { const L = [...$('tabs').children], i = L.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && i >= 0) { const b = L[(i + d + L.length) % L.length]; b.focus(); showTab(b.id.slice(4)); } };
 const period = g => span(1 / Math.abs(RATE[{ a1: 'a', b3: 'moon', e1: 'e1', e6: 'e1', e2: 'e2', e5: 'e2', e3: 'e3', e4: 'e3' }[g] ?? g[0]])).replace(/(\.\d)\d* days/, '$1 days');
@@ -239,7 +242,7 @@ function tick(now) {
   if (lid !== lidTo) setLid(Math.abs(lidTo - lid) <= dt * .7 ? lidTo : lid + Math.sign(lidTo - lid) * dt * .7);
   if (eraTo !== null) { const d = eraTo - era, st = dt * .75; setEra(Math.abs(d) <= st ? eraTo : era + Math.sign(d) * st); if (era === eraTo) eraTo = null; }
   if (camTo) { const k = 1 - Math.exp(-dt * 5); cam.position.lerp(camTo.pos, k); orbit.target.lerp(camTo.target, k); const len = camTo.pos.distanceTo(camTo.target); cam.position.sub(orbit.target).setLength(len).add(orbit.target); if (cam.position.distanceTo(camTo.pos) < .6) camTo = null; dirty = true; }
-  orbit.update(); if (dirty) { dirty = false; draw(now); }
+  orbit.update(); if (dirty && view !== 'words') { dirty = false; draw(now); }
   if (now - saved > 1500) { saved = now; try { localStorage.antikythera = JSON.stringify({ t }); } catch {} }
 }
 window.claude?.hot?.snapshot?.(() => ({ t }));

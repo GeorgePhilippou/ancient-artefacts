@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Ancient artefacts</title>
-<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. Each has its meaning, history, evidence and sources. Black and white museum-catalogue look.">
+<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. Each has a short statement of why it matters, the original words side by side with English (or, for the disc, a reasoned account of what it could say), its history, evidence and sources. A timeline shows when each was made, lost and found, with a year slider. Black and white museum-catalogue look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head><body>
-<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a></nav>
+<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#timeline" data-k="time">Timeline</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a></nav>
 <div id="hall">
-  <header><div><h1>Ancient artefacts</h1><p>Three objects: how they were made, what they mean, and what we still don’t know.</p></div><button id="true" aria-pressed="false">Show true size</button></header>
+  <header><div><h1>Ancient artefacts</h1><p>Three objects: how they were made, what they mean, and what we still don’t know.</p></div><div class="acts"><a href="#timeline">See the timeline</a><button id="true" aria-pressed="false">Show true size</button></div></header>
   <div id="shelf">
     <a href="#then" class="obj" style="--w:244;--h:328;--k:3.42"><img src="hall-mech.webp" alt="The rebuilt Antikythera mechanism: a wooden case with a round bronze dial" width="812" height="1094"><h2>Antikythera mechanism</h2><p class="when">Greek, about 2nd to 1st century BC</p><p>A geared bronze machine that predicted the Sun, Moon and eclipses, more than a thousand years before anything similar is known.</p><span class="go">Open</span></a>
     <a href="#rosetta" class="obj" style="--w:872;--h:1123"><img src="hall-rosetta.webp" alt="The Rosetta Stone: a broken dark slab covered in three bands of writing" width="871" height="1123"><h2>Rosetta Stone</h2><p class="when">Egyptian, 27 March 196 BC</p><p>One decree in three scripts. It gave scholars the way back into Egyptian writing, which no one had been able to read for some 1,400 years.</p><span class="go">Open</span></a>
-    <a href="#phaistos" class="obj" style="--w:165;--h:161;--k:5.2"><img src="hall-phaistos.webp" alt="The Phaistos Disc: a round clay plaque with a spiral of small stamped pictures" width="760" height="744"><h2>Phaistos Disc</h2><p class="when">Cretan, 2nd millennium BC</p><p>A clay disc stamped with a spiral of 242 small pictures. No one can read it, and nothing else like it has been found.</p><span class="go">Open</span></a>
+    <a href="#phaistos" class="obj" style="--w:161;--h:165;--k:5.2"><img src="hall-phaistos.webp" alt="The Phaistos Disc: a round clay plaque with a spiral of small stamped pictures" width="760" height="781"><h2>Phaistos Disc</h2><p class="when">Cretan, 2nd millennium BC</p><p>A clay disc stamped with a spiral of 242 small pictures. No one can read it, and nothing else like it has been found.</p><span class="go">Open</span></a>
   </div>
   <p id="shelf-note" aria-live="polite"></p>
 </div>
+<div id="time" hidden></div>
 <div id="room" hidden></div>
 <template id="t-mech">
 <header id="top">
@@ -31,9 +32,10 @@
     <div id="story"><p id="say" aria-live="polite"></p><input id="era" type="range" min="0" max="4" step="0.01" value="0" aria-label="From the surviving fragment to the working machine"><div id="stops"></div></div>
     <div id="hint" hidden><span id="hint-text"></span><button id="lid" hidden>Close the case</button></div>
     <div id="wheel" role="slider" tabindex="0" aria-label="Crank" aria-valuemin="-1000000" aria-valuemax="1000000" aria-valuenow="0"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="54" class="rim"/><g id="arm"><path d="M0 0V-38" class="bar"/><circle r="6" class="hub"/><circle cy="-38" r="12" class="knob"/></g></svg><span>Crank</span></div>
+    <div id="compare" hidden></div>
   </section>
   <aside>
-    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="true">Readings</button><button role="tab" id="tab-gears" aria-controls="p-gears" aria-selected="false">Gears</button><button role="tab" id="tab-text" aria-controls="p-text" aria-selected="false">Text</button><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="false">Meaning</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Notes</button></div>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="true">Readings</button><button role="tab" id="tab-gears" aria-controls="p-gears" aria-selected="false">Gears</button><button role="tab" id="tab-text" aria-controls="p-text" aria-selected="false">Text</button><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="false">Meaning</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">History</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Notes</button></div>
     <section id="p-read" role="tabpanel" aria-labelledby="tab-read">
       <div id="date" aria-live="off"><strong id="day"></strong><span id="egypt"></span></div>
       <div class="steps" id="steps"></div>
@@ -72,18 +74,27 @@
       </tbody></table>
     </section>
     <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean" hidden>
-      <h2>Why it matters</h2>
-      <p>It is the oldest geared machine of this complexity known. Nothing comparable is known again for more than a thousand years, until the astronomical clocks of 14th-century Europe.<a href="#src3" class="ref">3</a></p>
-      <p>It shows that Greek makers could turn a theory of the sky into bronze. The Moon does not move at a steady speed, and a pin sliding in a slot copies that change.</p>
+      <div data-short="mech"></div>
+      <h2>What it shows us</h2>
+      <p>Greek makers could turn a theory of the sky into bronze. The Moon does not move at a steady speed, and a pin sliding in a slot copies that change.</p>
       <h2>What it was for</h2>
       <p>One turn of a crank moved the Sun, the Moon, a calendar and the dates of possible eclipses together. The back cover describes the dials, like a manual. Who owned it, and whether it was for teaching, display or astrology, is not known.</p>
+      <p><button class="link" data-go="words">Read the Greek beside the English</button></p>
+    </section>
+    <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>The world it came from</h2>
+      <p>Greek science was at its height, and Greek independence was ending. Rome destroyed Corinth in 146 BC and took over the Greek lands one by one. Rich Romans wanted Greek art, and ships carried it west.</p>
+      <p>Astronomy was thriving on Rhodes, a busy trading island. Hipparchus worked there in about 140 to 120 BC and studied how the Moon speeds up and slows down. The mechanism copies that motion.<a href="#src3" class="ref">3</a></p>
+      <h2>How it was found</h2>
+      <p>In 1900 sponge divers from the island of Symi, led by Dimitrios Kontos, came upon an ancient wreck 45 metres down off Antikythera. They brought up bronze and marble statues, glass, jewellery and coins. Among them was a lump of green bronze and wood that nobody noticed for months.</p>
+      <p>On 17 May 1902 Valerios Stais saw a gear wheel in it. Most scholars thought it was too complex to be as old as the ship.<a href="#src3" class="ref">3</a></p>
       <h2>Who made it</h2>
       <p>No maker’s name survives. The month names on the calendar are of a type used by Corinth and its colonies. Cicero wrote of similar devices made by Archimedes and Posidonius, but neither can be tied to this one.<a href="#src3" class="ref">3</a></p>
       <h2>Its journey</h2>
       <ol class="lines time">
         <li><b>205 to 60 BC</b><span>Made at some point in this range. The date is still debated.</span></li>
         <li><b>70 to 60 BC</b><span>Lost with a Roman cargo ship off the island of Antikythera.</span></li>
-        <li><b>1901</b><span>Raised with statues, glass and coins found by sponge divers.</span></li>
+        <li><b>1901</b><span>Raised from the wreck, in broken pieces.</span></li>
         <li><b>1902</b><span>A gear is noticed in a corroded lump at the museum in Athens.</span></li>
         <li><b>1971</b><span>Derek de Solla Price and Charalampos Karakalos X-ray all 82 fragments.</span></li>
         <li><b>2005</b><span>CT scans reveal hidden gears and thousands of letters. The gears in this model come from one of them.</span></li>
@@ -134,12 +145,14 @@
     <div id="story"><p id="say" aria-live="polite"></p><input id="era" type="range" min="0" max="2" step="0.01" value="0" aria-label="From the broken stone to the whole stele"><div id="stops"></div></div>
     <div id="hint" hidden><span id="hint-text"></span></div>
     <button id="chalk" aria-pressed="false">White letters</button>
+    <div id="sides" hidden></div>
     <div id="compare" hidden></div>
     <div id="crack" hidden></div>
   </section>
   <aside>
-    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="false">Translation</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">Story</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-read" aria-controls="p-read" aria-selected="false">Translation</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">History</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
     <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <div data-short="rosetta"></div>
       <h2>What it says</h2>
       <p>It is a thank-you to a king, and a list of what he will get in return. Priests from across Egypt met at Memphis, the city where Ptolemy V had just been crowned. He had been king since he was five and was still a boy.<a href="#r1" class="ref">1</a></p>
       <table><thead><tr><th>The king gave</th><th>The priests gave</th></tr></thead><tbody>
@@ -155,7 +168,7 @@
       <p><b>The priests needed security.</b> They won lower taxes and cancelled debts, and no longer had to travel to Alexandria every year. Carved in stone, that was hard to take back.</p>
       <p>Historians disagree about who had the upper hand. Some see a reward for loyal priests, others a sign that the priests could now make demands.<a href="#r6" class="ref">6</a></p>
       <p><b>Three scripts</b> let it speak to everyone who counted: hieroglyphs for the gods, Demotic for Egyptians who could read, and Greek for the government.</p>
-      <h2>Why it matters</h2>
+      <h2>How it gave back a language</h2>
       <p>The words themselves are ordinary politics. What changed history is that they are written three times.</p>
       <p>The last known hieroglyphs were carved in AD 394, and after that the knowledge was lost. Scholars could still read Greek, so the stone told them what the other two scripts had to say. From 1822 on, some 3,000 years of Egyptian writing could be read again.</p>
       <p>It was never meant to be unique. The decree orders a copy for every important temple, and pieces of others have been found. They are how the broken parts of this one can be filled in.<a href="#r1" class="ref">1</a></p>
@@ -167,6 +180,9 @@
       <div id="decree"></div>
     </section>
     <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>The world it came from</h2>
+      <p>Alexander the Great took Egypt in 332 BC. After he died, one of his generals, Ptolemy, made himself its king, and his family ruled for almost 300 years, down to Cleopatra. They were Greeks, and Greek was the language of government.</p>
+      <p>Most people spoke Egyptian. Ptolemy V became king in 204 BC, aged five, with much of the south in revolt. The decree dates from nine years later, just after he was crowned at Memphis.<a href="#r6" class="ref">6</a></p>
       <h2>Who cracked it</h2>
       <ol class="lines time">
         <li><b>1802</b><span>Silvestre de Sacy and Johan Åkerblad pick out names in the Demotic text by comparing it with the Greek.</span></li>
@@ -236,7 +252,7 @@
     <button id="flip" class="corner">Show side B</button>
     <div id="story"><p id="say"></p><input id="era" type="range" min="0" max="3" step="0.005" value="3" aria-label="From soft clay to the finished disc"><div id="stops"></div></div>
     <div id="hint" hidden aria-live="polite"></div>
-    <p id="fontnote" role="status" hidden></p>
+    <div id="sides" hidden></div>
     <div id="compare" hidden><div class="in">
       <h2>Can it be read?</h2>
       <p>Not so far. Here is what can be worked out, and what is missing.</p>
@@ -255,21 +271,24 @@
     </div></div>
   </section>
   <aside>
-    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-signs" aria-controls="p-signs" aria-selected="false">Signs</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">Story</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-signs" aria-controls="p-signs" aria-selected="false">Signs</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">History</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
     <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <div data-short="phaistos"></div>
       <h2>What it is</h2>
       <p>A disc of baked clay, a little wider than a hand, with a spiral of small pictures on both sides. There are heads, birds, fish, a ship, a cat and flowers: 242 signs in 61 groups.<a href="#r1" class="ref">1</a></p>
       <h2>What it says</h2>
       <p>Nobody knows. Neither the script nor the language is known. Most scholars think it is writing, read from the edge to the centre.</p>
       <p><button class="link" data-go="read">Can it be read?</button></p>
-      <h2>Why it matters</h2>
-      <p><b>It was printed, in a way.</b> The signs were not drawn. Someone made a stamp for each of the 45 signs and pressed them into soft clay again and again. That is the main idea behind printing with movable type, some 3,000 years before Gutenberg.</p>
-      <p><b>It stands alone.</b> Making 45 stamps for one disc is a lot of work, so there may once have been more. None has been found.</p>
-      <p><b>It shows the limit of what we can know.</b> The Rosetta Stone was broken but could be read. This is almost perfect, and cannot.</p>
+      <p><button class="link" data-go="sides">What it could say, sign by sign</button></p>
+      <h2>Printed, in a way</h2>
+      <p>The signs were not drawn. Someone made a stamp for each of the 45 signs and pressed them into soft clay again and again. Making 45 stamps for one disc is a lot of work, so there may once have been more discs.</p>
+      <h2>The limit of what we can know</h2>
+      <p>The Rosetta Stone was broken but could be read. This is almost perfect, and cannot.</p>
       <h2>What it might have been for</h2>
       <p>Suggestions include a prayer, a hymn, a story, a call to arms and a board game.<a href="#r1" class="ref">1</a> It was found in a store room by a palace, among ash and burnt cattle bones, which makes some think of ritual. That is a guess.</p>
     </section>
     <section id="p-signs" role="tabpanel" aria-labelledby="tab-signs" hidden>
+      <p id="fontnote" class="note" role="status" hidden>The sign font could not load, so signs in these lists may look like boxes. The disc is not affected.</p>
       <h2>Patterns</h2>
       <div id="patterns"></div>
       <section id="what" aria-live="polite"></section>
@@ -281,6 +300,9 @@
       <div id="text"></div>
     </section>
     <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>The world it came from</h2>
+      <p>The Minoans of Crete built some of the first palaces in Europe: large halls, courtyards and store rooms, with bright wall paintings. They traded by sea with Egypt and the Near East. Phaistos was one of their main palaces.</p>
+      <p>They kept records on clay in a script called Linear A, which is also unread. A Linear A tablet lay in the same room, a few centimetres from the disc.<a href="#r1" class="ref">1</a> So we do not know what the people who made it called themselves, or what language they spoke.</p>
       <h2>How it was found</h2>
       <ol class="lines time">
         <li><b>2nd millennium BC</b><span>Made during the Minoan age on Crete. Many date it to between 1850 and 1600 BC. Others put it as late as the 1300s BC.</span></li>
@@ -300,9 +322,11 @@
       <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
         <tr><td>Size</td><td>Published: 15.8 to 16.5 cm across, 1.6 to 2.1 cm thick. Slightly egg-shaped, with side A a little hollow and side B a little domed<a href="#r1" class="ref">1</a></td></tr>
         <tr><td>Order of the signs</td><td>The standard transcription, by Evans’s numbers. This page’s counts match the published ones<a href="#r1" class="ref">1</a></td></tr>
-        <tr><td>Place of the signs</td><td>The start of each group was judged by eye from museum photographs.<a href="#r4" class="ref">4</a><a href="#r5" class="ref">5</a> Signs are spaced evenly inside each group, so they can be a few millimetres out</td></tr>
-        <tr><td>Shape of the signs</td><td>Modern drawings from a computer font, not traced from the clay.<a href="#r6" class="ref">6</a> The real stamps have finer detail</td></tr>
-        <tr><td>Turned signs</td><td>A few signs sit at other angles on the real disc. Only the two upside-down hides in group A29 are shown that way here</td></tr>
+        <tr><td>Outline, lines and signs</td><td>Taken from a drawing traced from the real disc.<a href="#r4" class="ref">4</a> Every sign has its own shape, place and angle, and the lines run where they were scratched. Checked by eye against a photograph of side A<a href="#r5" class="ref">5</a></td></tr>
+        <tr><td>Worn places</td><td>As marked on the same drawing. The texture is invented</td></tr>
+        <tr><td>Depth of the signs</td><td>Guessed. A drawing does not show height</td></tr>
+        <tr><td>Signs in the lists</td><td>A computer font, tidier than the real stamps<a href="#r6" class="ref">6</a></td></tr>
+        <tr><td>“What it could say”</td><td>Reasoning written for this page by Claude, an AI, from counts of the published text. Not reviewed by a specialist. The descriptions of the pictures are partly its own</td></tr>
         <tr><td>Clay, dents, colour</td><td>Based on photographs. The small marks are invented</td></tr>
         <tr><td>Stamping and firing</td><td>Known from the clay: signs overlap, some were wiped out and stamped again, and the baking is even</td></tr>
         <tr><td>Side A first</td><td>A custom, not a fact. No one knows which side came first</td></tr>
@@ -311,7 +335,7 @@
       <h3>Names of the signs</h3>
       <p>“Plumed head”, “cat” and the rest are nicknames that scholars gave them, often from a slight likeness. They are not translations.<a href="#r1" class="ref">1</a></p>
       <h3>One damaged sign</h3>
-      <p>One sign in group A8 is broken away. It is shown as a faint blank here, and as a ? in the text.</p>
+      <p>One sign in group A8 is broken away. It is shown as rough clay here, and as a ? in the text.</p>
       <h3>Scratched strokes</h3>
       <p>Eighteen groups end with a short stroke scratched under the last sign. It may mark the end of a phrase. One of them, in A24, may be only a crack.</p>
       <h2>Sources</h2>
@@ -319,8 +343,8 @@
         <li id="r1"><a href="https://en.wikipedia.org/wiki/Phaistos_Disc">Phaistos Disc</a>, Wikipedia, for measurements, the find, the transcription and the debates.</li>
         <li id="r2"><a href="https://en.wikipedia.org/wiki/Phaistos_Disc_decipherment_claims">Phaistos Disc decipherment claims</a>, <a href="https://en.wikipedia.org/wiki/Linear_A">Linear A</a> and <a href="https://en.wikipedia.org/wiki/Linear_B">Linear B</a>, Wikipedia.</li>
         <li id="r3"><a href="https://en.wikipedia.org/wiki/Arkalochori_Axe">Arkalochori Axe</a>, Wikipedia.</li>
-        <li id="r4"><a href="https://commons.wikimedia.org/wiki/File:Δίσκος_της_Φαιστού_πλευρά_Α_6380.JPG">Photograph of side A</a>, Wikimedia Commons. Looked at for positions, not copied.</li>
-        <li id="r5"><a href="https://commons.wikimedia.org/wiki/File:Δίσκος_της_Φαιστού_πλευρά_B_6381.JPG">Photograph of side B</a>, Wikimedia Commons. Looked at for positions, not copied.</li>
+        <li id="r4">D. Herdemerten, <a href="https://commons.wikimedia.org/wiki/File:Discos_Phaitos_Umzeichnung.png">Discos Phaitos Umzeichnung</a>, Wikimedia Commons, edited by Perhelion. Group numbers follow L. Godart. <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en">CC BY-SA 3.0 DE</a>. Changed here: split into signs, lines and worn areas, labels removed, and turned into relief. Those maps are shared under the same licence.</li>
+        <li id="r5">O. Tausch, <a href="https://commons.wikimedia.org/wiki/File:Diskos_von_Phaistos_(Seite_A)_11.jpg">Photograph of side A</a>, Wikimedia Commons. Looked at, not copied.</li>
         <li id="r6"><a href="https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2">Noto Sans Symbols 2</a>, Google Fonts. Open Font Licence.</li>
       </ol>
     </section>

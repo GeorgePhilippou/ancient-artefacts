@@ -11,6 +11,7 @@ Built with AI (Claude). Each object has an Evidence tab that separates what is k
 - CT scan of Antikythera Fragment A, and the 13 gears cut from it: Ashkan Pakzad, [Zenodo 10284672](https://zenodo.org/records/10284672), CC BY 4.0. Changed here: mirrored to match the real fragment, simplified, compressed, and cut into pieces
 - Rosetta Stone Greek text and line matching: The Rosetta Stone online, CC BY-SA. The English translation was made for this project with AI and has not been reviewed by a specialist
 - Rosetta Stone lettering: "Rosetta Stone BW.jpeg", Wikimedia Commons, marked public domain
+- Phaistos Disc outline, lines and sign shapes: D. Herdemerten, edited by Perhelion, [Discos Phaitos Umzeichnung](https://commons.wikimedia.org/wiki/File:Discos_Phaitos_Umzeichnung.png), CC BY-SA 3.0 DE. Changed here: split into signs, lines and worn areas, labels removed. `site/phaistos/map-a.png`, `map-b.png` and `trace.js` are shared under the same licence
 - [Three.js](https://threejs.org/): MIT ([licence](site/vendor/THREE-LICENSE.txt))
 - Fonts from Google Fonts, Open Font Licence. Every other source is listed in the Evidence tabs
 
@@ -18,19 +19,28 @@ Built with AI (Claude). Each object has an Evidence tab that separates what is k
 
 Static files in `site/`, no build step. `main.js` opens the gallery or a room by the address hash, and loads a room's code only when it is opened. Rooms live in `<template>`s in `index.html`.
 
-To add an artefact: a template, an entry in `ROOMS` (main.js), a link in the top bar and gallery, and a picture from `tests/hall.cjs` (all at one scale). Keep the same parts: today, rebuilt, hands-on, why it matters, evidence.
+To add an artefact: an entry in `objects.js` (this alone puts it on the timeline and writes its summary), a template with a `data-short` box, an entry in `ROOMS` (main.js), a link in the top bar and gallery, and a picture from `tests/hall.cjs` (all at one scale). Keep the same parts: today, rebuilt, hands-on, why it matters, evidence.
+
+`node tests/pages.cjs <folder>` drives the timeline and the three "Side by side" pages.
 
 ## Rosetta Stone (`site/rosetta/`)
 
 - `room.js` 3D stone, translation panel and script comparison; `decree.js` the full English text with its line numbers; `text.js` compared words and line positions; `crack.js` decode-a-name puzzle
+- `greek.js` the Greek reading text, in the same 29 parts as `decree.js`
 - `ink.jpg` and `shape.js` come from "Rosetta Stone BW.jpeg" (Wikimedia Commons, marked public domain), 1280 px version: `python3 -I tools/rosetta_bake.py <picture> site/rosetta`
 - Greek text and line matching: The Rosetta Stone online (CC BY-SA, keep the credit). The English translation is our own, from the Greek
 - `node tests/rosetta.cjs <folder>` drives the gallery and this room; `CS=dark` for the dark theme
 
+## Phaistos Disc (`site/phaistos/`)
+
+- `map-a.png`, `map-b.png`, `trace.js` come from the tracing above: `python3 -I tools/phaistos_trace.py <picture> site/phaistos` (numpy, scipy, scikit-image). `disc.js` turns them into relief
+- `text.js` sign sequence; `sides.js` the group-by-group table and what it could say; `room.js` page
+- `node tests/phaistos.cjs <folder>` drives this room
+
 ## Antikythera mechanism
 
 - `model.js` gear teeth, axle positions, ratios; `sky.js` real Sun and Moon (Meeus); `start.js` start date and eclipse marks
-- `faces.js` engraved plates; `machine.js` 3D parts; `app.js` page
+- `words.js` Greek beside English for every inscription; `faces.js` engraved plates; `machine.js` 3D parts; `app.js` page
 - `npm test` checks ratios, meshing, collisions and dates. `node tests/hands.cjs <folder>` and `node tests/shots.cjs <folder>` drive the page in WebKit.
 
 ## The scan

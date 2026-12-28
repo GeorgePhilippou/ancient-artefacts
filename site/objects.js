@@ -1,0 +1,23 @@
+// Every artefact on the site, in one list. The timeline, the summaries and the fact lists are all drawn from it: add an entry here and it appears.
+// Years: negative is BC, positive is AD. made: [earliest, latest] year it could have been made. then: what happened to it, [year, words], in order.
+export const OBJECTS = [
+  { key: 'phaistos', name: 'Phaistos Disc', at: 'phaistos', img: 'hall-phaistos.webp', made: [-1850, -1300], found: 1908,
+    then: [[-1300, 'Buried at the palace of Phaistos'], [1908, 'Kept in Heraklion, Crete']],
+    facts: [['Made', 'Crete, between about 1850 and 1300 BC'], ['Found', '3 July 1908, by Luigi Pernier, in the palace of Phaistos'], ['Now in', 'Heraklion Archaeological Museum']],
+    why: 'It is one of the oldest texts made by stamping ready-made signs, an idea close to printing, some 3,000 years before Gutenberg. It is also one of the great unread texts.',
+    unique: 'It is the only text of any length in its script. Linear A, an unread script from the same island, survives on some 1,400 objects. This one survives on a single disc.' },
+  { key: 'rosetta', name: 'Rosetta Stone', at: 'rosetta', img: 'hall-rosetta.webp', made: [-196, -196], found: 1799,
+    then: [[-196, 'Standing in an Egyptian temple'], [394, 'Forgotten. No one can read hieroglyphs now'], [1470, 'Built into the wall of a fort'], [1799, 'Found, and studied by scholars'], [1802, 'On show in London']],
+    facts: [['Made', 'Egypt, 27 March 196 BC'], ['Found', 'July 1799, by French soldiers at Rashid, which Europeans called Rosetta'], ['Now in', 'British Museum, London']],
+    why: 'It gave back a lost language. Because scholars could read its Greek, they could work out its hieroglyphs, and with them some 3,000 years of Egyptian writing.',
+    unique: 'Other copies of this decree exist, and so do other texts in two or three scripts. This was the first found with enough of all three to work from.' },
+  { key: 'mech', name: 'Antikythera mechanism', at: 'then', img: 'hall-mech.webp', made: [-205, -60], found: 1901,
+    then: [[-60, 'On the sea bed, in a wrecked ship'], [1901, 'Kept in Athens']],
+    facts: [['Made', 'The Greek world, between about 205 and 60 BC'], ['Found', '1901, by sponge divers, in a shipwreck off Antikythera'], ['Now in', 'National Archaeological Museum, Athens']],
+    why: 'It proves that Greek makers could build a working model of the sky in bronze gears, about 2,000 years ago. When it was found, most scholars could not believe it was that old.',
+    unique: 'No other machine like it survives from the ancient world. Nothing as complex is known again until the great clocks of the 1300s.' },
+];
+// Well-known dates, to compare with. Shown under the timeline.
+export const EVENTS = [[-2560, 'Great Pyramid built'], [-1323, 'Tutankhamun dies'], [-776, 'First recorded Olympic Games'], [-438, 'Parthenon completed'], [-323, 'Alexander the Great dies'], [-44, 'Julius Caesar killed'], [394, 'Last known hieroglyphs carved'], [476, 'Western Roman Empire falls'], [1066, 'Battle of Hastings'], [1455, 'Gutenberg prints the Bible'], [1969, 'First people on the Moon']];
+
+export const summary = key => { const o = OBJECTS.find(o => o.key === key); return `<h2>In short</h2><p><b>Why it matters.</b> ${o.why}</p><p><b>What makes it unique.</b> ${o.unique}</p><dl>${o.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; };
