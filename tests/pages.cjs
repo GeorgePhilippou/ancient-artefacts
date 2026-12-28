@@ -9,8 +9,8 @@ for(const [n,w,h,d] of [['mac',1440,900,1],['ipad',834,1210,1],['ipadL',1210,834
  const shot=k=>p.screenshot({path:`${out}/g-${n}-${k}.png`}),wide=async k=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,k+' overflows'),url=h=>`http://localhost:${srv.address().port}/?debug${h}`;
  await p.goto(url(''));await p.waitForTimeout(500);await shot('hall');await p.click('.acts a');await p.waitForTimeout(500);await shot('time');await wide('time');
  const text=()=>p.$$eval('.track p',L=>L.map(x=>x.textContent.trim()));
- let t=await text();assert.match(t[1],/Being made/);assert.match(t[0],/1,10\d to 1,65\d years old/);assert.match(t[2],/may exist/);
- await p.click('#jump button:last-child');t=await text();assert.match(t[1],/2,2\d\d years old.*London/);assert.match(t[2],/Athens/);await p.evaluate(()=>{const y=document.querySelector('#year');y.value=-2000;y.dispatchEvent(new Event('input'))});t=await text();assert(t.every(x=>x==='Not made yet'));
+ let t=await text();assert.match(t[0],/2,20\d to 2,35\d years old/);assert.match(t[2],/Being made/);assert.match(t[1],/1,10\d to 1,65\d years old/);assert.match(t[3],/may exist/);
+ await p.click('#jump button:last-child');t=await text();assert.match(t[2],/2,2\d\d years old.*London/);assert.match(t[3],/Athens/);await p.evaluate(()=>{const y=document.querySelector('#year');y.value=-2700;y.dispatchEvent(new Event('input'))});t=await text();assert(t.every(x=>x==='Not made yet'));
  await p.evaluate(()=>{document.querySelector('#time').scrollTop=1e5});await p.waitForTimeout(100);await shot('time-end');
  for(const [k,room,sel] of [['words','__m','#compare'],['rosetta-sides','__r','#sides'],['phaistos-sides','__p','#sides']]){await p.goto('about:blank');await p.goto(url('#'+k));await p.waitForFunction('window.'+room,null,{timeout:30000});await p.waitForTimeout(700);assert(await p.isVisible(sel+' h2'));await shot(k);await wide(k);
   const H=await p.$eval(sel,e=>e.scrollHeight);for(const [i,f] of [[1,.12],[2,.4],[3,1]]){await p.$eval(sel,(e,y)=>e.scrollTop=y,Math.min(H,H*f));await p.waitForTimeout(80);await shot(k+i)}

@@ -1,0 +1,11 @@
+// "Side by side" for the Standard: there is no writing on it, so each picture stands beside what it shows and what it may mean.
+import { SCENES } from './scenes.js';
+const crop = s => { const [a, b, c, d] = s.at, w = c - a, h = d - b; return `<div class="crop" role="img" aria-label="${s.see}" style="aspect-ratio:${(w * 504).toFixed(1)}/${(h * 220).toFixed(1)};background-image:url(ur/${s.side}.webp);background-size:${(100 / w).toFixed(2)}% ${(100 / h).toFixed(2)}%;background-position:${(100 * a / (1 - w)).toFixed(2)}% ${(100 * b / (1 - h)).toFixed(2)}%"></div>`; };
+const part = side => SCENES.map((s, i) => s.side === side ? `<article class="pair scene"><h3>${s.t}<small>Scene ${i + 1}</small></h3>${crop(s)}<div><p><b>What you see.</b> ${s.see}</p><p><b>What it may mean.</b> ${s.mean}</p><button class="link" data-s="${i}">See it on the box</button></div></article>` : '').join('');
+export const sides = el => { el.innerHTML = `<div class="in"><h2>Side by side</h2><p>For the Rosetta Stone, this page puts the Greek beside the English. The Standard has no writing at all. Its pictures do the telling, so here each picture stands beside what it shows and what it may mean.</p><p>Read each side from the bottom row to the top, and from left to right.<a href="#r1" class="ref">1</a></p>
+  <h2>The war side</h2>${part('war')}<h2>The peace side</h2>${part('peace')}
+  <h2>What the colours are made of</h2><div class="scroller"><table class="kinds pairs3"><thead><tr><th>Material</th><th>Used for</th><th>Where it came from</th></tr></thead><tbody>
+  <tr><th>Lapis lazuli</th><td>The blue background</td><td>By the usual view, mines in Badakhshan, now in Afghanistan, some 2,400 km to the east.<a href="#r3" class="ref">3</a> Someone carried it all that way</td></tr>
+  <tr><th>Shell</th><td>The people and animals, with details cut in and filled with black</td><td>The sea. Ur stood near the coast of the Gulf at the time<a href="#r4" class="ref">4</a></td></tr>
+  <tr><th>Red limestone</th><td>Wagon panels, the patches on the bulls, and the diamonds in the borders</td><td>Not settled in the sources used here</td></tr>
+  <tr><th>Bitumen</th><td>The black glue behind it all</td><td>Natural tar. The modern Arabic name for Ur means “mound of bitumen”<a href="#r4" class="ref">4</a></td></tr></tbody></table></div></div>`; };

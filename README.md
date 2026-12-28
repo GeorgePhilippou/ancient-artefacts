@@ -12,6 +12,7 @@ Built with AI (Claude). Each object has an Evidence tab that separates what is k
 - Rosetta Stone Greek text and line matching: The Rosetta Stone online, CC BY-SA. The English translation was made for this project with AI and has not been reviewed by a specialist
 - Rosetta Stone lettering: "Rosetta Stone BW.jpeg", Wikimedia Commons, marked public domain
 - Phaistos Disc outline, lines and sign shapes: D. Herdemerten, edited by Perhelion, [Discos Phaitos Umzeichnung](https://commons.wikimedia.org/wiki/File:Discos_Phaitos_Umzeichnung.png), CC BY-SA 3.0 DE. Changed here: split into signs, lines and worn areas, labels removed. `site/phaistos/map-a.png`, `map-b.png` and `trace.js` are shared under the same licence
+- Standard of Ur panels: LeastCommonAncestor, after BabelStone and Geni, [War side](https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_War_side.jpg) and [Peace](https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_Peace.jpg), CC BY-SA 3.0. Changed here: trimmed, resized, brightened. `site/ur/war.webp`, `peace.webp` and `site/hall-ur.webp` are shared under the same licence
 - [Three.js](https://threejs.org/): MIT ([licence](site/vendor/THREE-LICENSE.txt))
 - Fonts from Google Fonts, Open Font Licence. Every other source is listed in the Evidence tabs
 
@@ -36,6 +37,12 @@ To add an artefact: an entry in `objects.js` (this alone puts it on the timeline
 - `map-a.png`, `map-b.png`, `trace.js` come from the tracing above: `python3 -I tools/phaistos_trace.py <picture> site/phaistos` (numpy, scipy, scikit-image). `disc.js` turns them into relief
 - `text.js` sign sequence; `sides.js` the group-by-group table and what it could say; `room.js` page
 - `node tests/phaistos.cjs <folder>` drives this room
+
+## Standard of Ur (`site/ur/`)
+
+- `scenes.js` the 16 scenes, with their place on each panel and their text; `box.js` the 3D box and its pieces; `sides.js` picture beside meaning; `room.js` page
+- `war.webp`, `peace.webp`: `python3 -I tools/ur_photos.py <war photo> <peace photo> site/ur`
+- `node tests/ur.cjs <folder>` drives this room
 
 ## Antikythera mechanism
 

@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Ancient artefacts</title>
-<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. Each has a short statement of why it matters, the original words side by side with English (or, for the disc, a reasoned account of what it could say), its history, evidence and sources. A timeline shows when each was made, lost and found, with a year slider. Black and white museum-catalogue look.">
+<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. The Standard of Ur rises from crushed pieces in a grave to the rebuilt mosaic box, with a tour of its 16 scenes of war and feasting and the ideas about what it was for. Each has a short statement of why it matters, the original words side by side with English (or, for the disc and the Standard, a reasoned account of what they could say), its history, evidence and sources. A timeline shows when each was made, lost and found, with a year slider. Black and white museum-catalogue look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head><body>
-<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#timeline" data-k="time">Timeline</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a></nav>
+<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#timeline" data-k="time">Timeline</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a><a href="#ur" data-k="ur">Standard of Ur</a></nav>
 <div id="hall">
-  <header><div><h1>Ancient artefacts</h1><p>Three objects: how they were made, what they mean, and what we still don’t know.</p></div><div class="acts"><a href="#timeline">See the timeline</a><button id="true" aria-pressed="false">Show true size</button></div></header>
+  <header><div><h1>Ancient artefacts</h1><p>Four objects: how they were made, what they mean, and what we still don’t know.</p></div><div class="acts"><a href="#timeline">See the timeline</a><button id="true" aria-pressed="false">Show true size</button></div></header>
   <div id="shelf">
     <a href="#then" class="obj" style="--w:244;--h:328;--k:3.42"><img src="hall-mech.webp" alt="The rebuilt Antikythera mechanism: a wooden case with a round bronze dial" width="812" height="1094"><h2>Antikythera mechanism</h2><p class="when">Greek, about 2nd to 1st century BC</p><p>A geared bronze machine that predicted the Sun, Moon and eclipses, more than a thousand years before anything similar is known.</p><span class="go">Open</span></a>
     <a href="#rosetta" class="obj" style="--w:872;--h:1123"><img src="hall-rosetta.webp" alt="The Rosetta Stone: a broken dark slab covered in three bands of writing" width="871" height="1123"><h2>Rosetta Stone</h2><p class="when">Egyptian, 27 March 196 BC</p><p>One decree in three scripts. It gave scholars the way back into Egyptian writing, which no one had been able to read for some 1,400 years.</p><span class="go">Open</span></a>
     <a href="#phaistos" class="obj" style="--w:161;--h:165;--k:5.2"><img src="hall-phaistos.webp" alt="The Phaistos Disc: a round clay plaque with a spiral of small stamped pictures" width="760" height="781"><h2>Phaistos Disc</h2><p class="when">Cretan, 2nd millennium BC</p><p>A clay disc stamped with a spiral of 242 small pictures. No one can read it, and nothing else like it has been found.</p><span class="go">Open</span></a>
+    <a href="#ur" class="obj" style="--w:504;--h:218;--k:1.6"><img src="hall-ur.webp" alt="The Standard of Ur: a long blue mosaic box with three rows of small figures" width="942" height="408"><h2>Standard of Ur</h2><p class="when">Sumerian, about 2550 to 2400 BC</p><p>A mosaic box that tells a story in pictures: a war on one side and a feast on the other. Nobody knows what it was for.</p><span class="go">Open</span></a>
   </div>
   <p id="shelf-note" aria-live="polite"></p>
 </div>
@@ -346,6 +347,98 @@
         <li id="r4">D. Herdemerten, <a href="https://commons.wikimedia.org/wiki/File:Discos_Phaitos_Umzeichnung.png">Discos Phaitos Umzeichnung</a>, Wikimedia Commons, edited by Perhelion. Group numbers follow L. Godart. <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en">CC BY-SA 3.0 DE</a>. Changed here: split into signs, lines and worn areas, labels removed, and turned into relief. Those maps are shared under the same licence.</li>
         <li id="r5">O. Tausch, <a href="https://commons.wikimedia.org/wiki/File:Diskos_von_Phaistos_(Seite_A)_11.jpg">Photograph of side A</a>, Wikimedia Commons. Looked at, not copied.</li>
         <li id="r6"><a href="https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2">Noto Sans Symbols 2</a>, Google Fonts. Open Font Licence.</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</template>
+<template id="t-ur">
+<header id="top">
+  <h1>The Standard of Ur</h1>
+  <p>Mosaic box, Sumer, about 2550 to 2400 BC. British Museum, London.</p>
+  <nav id="views" aria-label="View"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D model of the Standard">
+    <canvas id="c"></canvas>
+    <div id="no3d" role="alert" hidden><h2>The 3D view can’t start</h2><p>This app or browser has 3D graphics switched off, often after a graphics fault. Quit it fully and open it again, or open this page in another browser. “Side by side” still shows every scene.</p><button id="retry">Try again</button></div>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+    <button id="flip" class="corner">Show peace side</button>
+    <div id="story"><p id="say"></p><input id="era" type="range" min="0" max="2" step="0.005" value="2" aria-label="From the grave to the museum"><div id="stops"></div></div>
+    <div id="hint" class="tour" hidden><p id="cap" aria-live="polite"></p><div><button id="prev" aria-label="Previous scene">Back</button><span id="count"></span><button id="next" aria-label="Next scene">Next</button></div></div>
+    <div id="sides" hidden></div>
+    <div id="compare" hidden><div class="in">
+      <h2>What was it for?</h2>
+      <p>Nobody knows. It is called a standard only because its finder thought so. The wood has rotted away, and with it most of the evidence.</p>
+      <div class="scroller"><table class="kinds reason"><thead><tr><th>Idea</th><th>For it</th><th>How sure</th><th>Against it</th></tr></thead><tbody>
+        <tr><th>A standard, carried on a pole</th><td data-l="For">It lay by the shoulder of a man whose skull was covered in lapis beads, perhaps a fine headdress. He may have carried it<a href="#r1" class="ref">1</a></td><td data-l="How sure">Doubted</td><td data-l="Against">Later study has not confirmed it<a href="#r2" class="ref">2</a></td></tr>
+        <tr><th>The sound box of a lyre</th><td data-l="For">It was hollow, and lyres were buried in the same cemetery</td><td data-l="How sure">Possible</td><td data-l="Against">Nothing that survives proves it</td></tr>
+        <tr><th>A chest</th><td data-l="For">It is shaped like a box, and only the sides are decorated</td><td data-l="How sure">Possible</td><td data-l="Against">No contents were found, and the tomb had been robbed</td></tr>
+        <tr><th>Decoration in the tomb</th><td data-l="For">The museum thinks this is just as possible as a standard<a href="#r1" class="ref">1</a></td><td data-l="How sure">Possible</td><td data-l="Against">It would then not be a box at all, and its shape today would be wrong</td></tr>
+      </tbody></table></div>
+      <h2>One story or two?</h2>
+      <p>The sides are called “War” and “Peace”, but those are modern names. They may tell one story: a battle, then the feast to celebrate it. Or they may show the two duties of a king: to win wars, and to bring plenty.<a href="#r1" class="ref">1</a><a href="#r2" class="ref">2</a></p>
+      <h2>Who is the king?</h2>
+      <p>There is no name on it. The museum lists the man in the tomb as unidentified. Others link the tomb to a king called Ur-Pabilsag, who died in about 2550 BC.<a href="#r2" class="ref">2</a> Even then, the king in the picture may be someone else.</p>
+      <p><button class="link" data-go="tour">Look at the scenes yourself</button></p>
+    </div></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-scenes" aria-controls="p-scenes" aria-selected="false">Scenes</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">History</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <div data-short="ur"></div>
+      <h2>What it is</h2>
+      <p>A hollow box about as long as your forearm and hand, covered in mosaic. The people and animals are cut from shell. The blue is lapis lazuli, the red is limestone, and black tar holds it all together.<a href="#r1" class="ref">1</a></p>
+      <h2>What it shows</h2>
+      <p>One side shows a war: wagons charge, enemies fall, and prisoners are brought to the king. The other shows animals and goods arriving for a feast, where the king drinks with six guests to the sound of a lyre.</p>
+      <p><button class="link" data-go="tour">Read the story, scene by scene</button></p>
+      <h2>How to read it</h2>
+      <p>Start at the bottom left and work up, row by row. The king is at the top of both sides. He is bigger than everyone else, and his head breaks through the border.</p>
+      <h2>What it was for</h2>
+      <p>Nobody knows. It may not even have been a standard.</p>
+      <p><button class="link" data-go="use">See the ideas</button></p>
+    </section>
+    <section id="p-scenes" role="tabpanel" aria-labelledby="tab-scenes" hidden>
+      <section id="what"></section>
+      <p class="note">Choose a scene here, or tap one on the box.</p>
+      <div id="list"></div>
+    </section>
+    <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>The world it came from</h2>
+      <p>Sumer, in what is now southern Iraq, had some of the first cities in the world. Ur was one of them. It stood near the coast of the Gulf, and grew rich on trade that reached as far as Afghanistan and India.<a href="#r4" class="ref">4</a></p>
+      <p>Each city had its own ruler, and they fought one another. People could already write, by pressing marks into clay. But the Standard has no writing on it.</p>
+      <h2>Buried with the king</h2>
+      <p>About 2,000 graves were dug up in the cemetery at Ur. Sixteen were so rich that they were called royal tombs. In some, servants, soldiers and musicians lay beside their ruler, and were probably killed to go with them.<a href="#r5" class="ref">5</a></p>
+      <h2>How it was found</h2>
+      <ol class="lines time">
+        <li><b>About 2550 to 2400 BC</b><span>Made, and placed in a large tomb with four rooms.</span></li>
+        <li><b>In ancient times</b><span>Robbers strip most of the tomb. They miss one corner of the last room.</span></li>
+        <li><b>1927 to 1928</b><span>Leonard Woolley’s team clears that corner. A workman notices a piece of shell, and the foreman brushes the earth from the edge of a mosaic.<a href="#r2" class="ref">2</a></span></li>
+        <li><b>1928</b><span>The pieces, lifted in wax, are put together for show in London.</span></li>
+        <li><b>1973</b><span>Taken apart completely and rebuilt. The pictures on the ends are changed.<a href="#r2" class="ref">2</a></span></li>
+      </ol>
+    </section>
+    <section id="p-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>What is known, and what is guessed</h2>
+      <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
+        <tr><td>Size</td><td>The museum’s own figures: 50.4 cm long, 21.7 to 22 cm high, 11.6 cm deep at the base and 5.6 cm at the top.<a href="#r1" class="ref">1</a> Some books give slightly less</td></tr>
+        <tr><td>The two big panels</td><td>Real photographs of the rebuilt mosaics.<a href="#r6" class="ref">6</a><a href="#r7" class="ref">7</a> Stretched by up to 5% to fit the measured size, and brightened a little. They are flat pictures: the pieces do not stand out in relief here</td></tr>
+        <tr><td>The box shape</td><td>A modern reconstruction, because no wood survived</td></tr>
+        <tr><td>The two ends</td><td>Drawn here with borders and blue ground only. The real ones have pictures of goats, a leopard and eagles with lions’ heads, but the pieces were found scattered, so their arrangement is uncertain.<a href="#r1" class="ref">1</a> This page has no free photograph of them</td></tr>
+        <tr><td>How it lay in the grave</td><td>Known: crushed, wood gone, the two panels pressed together, pieces of the ends scattered. The exact positions here are invented</td></tr>
+        <tr><td>Lifting in squares</td><td>Reported: sections of about 3 cm, held with wax.<a href="#r2" class="ref">2</a> The grid of squares here is simplified</td></tr>
+        <tr><td>What you see, and what it may mean</td><td>Mostly from the museum’s notes,<a href="#r1" class="ref">1</a> put in plain words by Claude, an AI. Not reviewed by a specialist. The split into 16 scenes is this page’s own</td></tr>
+        <tr><td>The animals pulling the wagons</td><td>Experts disagree: wild asses, donkeys, or a cross between them<a href="#r2" class="ref">2</a></td></tr>
+      </tbody></table>
+      <h2>Sources</h2>
+      <ol>
+        <li id="r1"><a href="https://www.britishmuseum.org/collection/object/W_1928-1010-3">The Standard of Ur, museum number 121201</a>, British Museum, for sizes, dates and the description of each scene.</li>
+        <li id="r2"><a href="https://en.wikipedia.org/wiki/Standard_of_Ur">Standard of Ur</a>, Wikipedia, for the discovery, the repairs and the debates.</li>
+        <li id="r3"><a href="https://en.wikipedia.org/wiki/Lapis_lazuli">Lapis lazuli</a>, Wikipedia.</li>
+        <li id="r4"><a href="https://en.wikipedia.org/wiki/Ur">Ur</a>, Wikipedia.</li>
+        <li id="r5"><a href="https://en.wikipedia.org/wiki/Royal_Cemetery_at_Ur">Royal Cemetery at Ur</a>, Wikipedia.</li>
+        <li id="r6">LeastCommonAncestor, after BabelStone, <a href="https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_War_side.jpg">Standard of Ur, War side</a>, Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Changed here: trimmed, resized and brightened. The changed picture is shared under the same licence.</li>
+        <li id="r7">LeastCommonAncestor, after Geni, <a href="https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_Peace.jpg">Standard of Ur, Peace</a>, Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Changed here: trimmed, resized and brightened. The changed picture is shared under the same licence.</li>
       </ol>
     </section>
   </aside>

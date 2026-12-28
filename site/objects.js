@@ -1,6 +1,11 @@
 // Every artefact on the site, in one list. The timeline, the summaries and the fact lists are all drawn from it: add an entry here and it appears.
 // Years: negative is BC, positive is AD. made: [earliest, latest] year it could have been made. then: what happened to it, [year, words], in order.
 export const OBJECTS = [
+  { key: 'ur', name: 'Standard of Ur', at: 'ur', img: 'hall-ur.webp', made: [-2550, -2400], found: 1928,
+    then: [[-2400, 'Buried in a royal tomb at Ur'], [1928, 'Kept in London']],
+    facts: [['Made', 'Sumer, now southern Iraq, about 2550 to 2400 BC'], ['Found', '1927 to 1928, by Leonard Woolley’s team, in a royal tomb at Ur'], ['Now in', 'British Museum, London']],
+    why: 'It is one of the earliest pictures of an army at war. It also shows a feast, and so how people in one of the first cities dressed, travelled, ate and made music, about 4,500 years ago.',
+    unique: 'It tells a long story in order, row by row, using pictures alone. Few things this old show so many kinds of people at once, from the king to his prisoners.' },
   { key: 'phaistos', name: 'Phaistos Disc', at: 'phaistos', img: 'hall-phaistos.webp', made: [-1850, -1300], found: 1908,
     then: [[-1300, 'Buried at the palace of Phaistos'], [1908, 'Kept in Heraklion, Crete']],
     facts: [['Made', 'Crete, between about 1850 and 1300 BC'], ['Found', '3 July 1908, by Luigi Pernier, in the palace of Phaistos'], ['Now in', 'Heraklion Archaeological Museum']],

@@ -1,6 +1,6 @@
 // The timeline page. Everything on it comes from objects.js.
 import { OBJECTS, EVENTS } from './objects.js';
-const NOW = new Date().getFullYear(), FROM = -2599, num = y => y < 0 ? y + 1 : y;                    // there is no year 0, so BC years move up by one for sums
+const NOW = new Date().getFullYear(), FROM = -2999, num = y => y < 0 ? y + 1 : y;                    // there is no year 0, so BC years move up by one for sums
 export const label = n => n > 0 ? 'AD ' + n : 1 - n + ' BC', at = n => (n - FROM) / (NOW - FROM) * 100;
 const L = OBJECTS.map(o => ({ ...o, a: num(o.made[0]), b: num(o.made[1]), f: num(o.found) })).sort((p, q) => p.a + p.b - q.a - q.b), th = n => n.toLocaleString('en-GB');
 export function state(o, n) {
@@ -8,8 +8,8 @@ export function state(o, n) {
   const lo = n - o.b, hi = n - o.a, t = o.then.filter(x => num(x[0]) <= n).pop(); return [hi === 0 ? 'Being made' : (lo === hi ? `${th(lo)} years` : `${th(lo)} to ${th(hi)} years`) + ' old', hi && t ? t[1] : ''];
 }
 export function timeline(root, start = -195) {
-  const marks = []; for (let y = -2499; y <= 2001; y += 500) marks.push(y === 1 ? 1 : y > 0 ? y - 1 : y);
-  root.innerHTML = `<div class="in"><h1>Timeline</h1><p class="lead">Drag through 4,600 years to see how old each object was at any moment.</p>
+  const marks = []; for (let y = -2999; y <= 2001; y += 500) marks.push(y === 1 ? 1 : y > 0 ? y - 1 : y);
+  root.innerHTML = `<div class="in"><h1>Timeline</h1><p class="lead">Drag through 5,000 years to see how old each object was at any moment.</p>
     <div id="when" aria-live="polite"><strong></strong><span></span></div>
     <div class="grid"><div class="line slide"><input id="year" type="range" min="${FROM}" max="${NOW}" step="1" aria-label="Year"></div>
     <div class="line axis" aria-hidden="true">${marks.map((n, i) => `<span style="left:${at(n)}%"${i % 2 ? ' class="odd"' : ''}>${n === 1 || n === 500 ? 'AD ' + n : n > 0 ? n : 1 - n + ' BC'}</span>`).join('')}</div>

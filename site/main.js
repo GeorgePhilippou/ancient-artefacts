@@ -8,6 +8,7 @@ const ROOMS = {
   mech: { title: 'Antikythera mechanism', at: ['then', 'real', 'front', 'gears', 'apart', 'back', 'covers', 'words'], load: () => import('./app.js') },
   rosetta: { title: 'Rosetta Stone', at: ['rosetta', 'rosetta-read', 'rosetta-sides', 'rosetta-compare', 'rosetta-code'], load: () => import('./rosetta/room.js') },
   phaistos: { title: 'Phaistos Disc', at: ['phaistos', 'phaistos-signs', 'phaistos-sides', 'phaistos-read'], load: () => import('./phaistos/room.js') },
+  ur: { title: 'Standard of Ur', at: ['ur', 'ur-story', 'ur-sides', 'ur-use'], load: () => import('./ur/room.js') },
 };
 const host = document.getElementById('room'), hall = document.getElementById('hall'), time = document.getElementById('time'), made = {};
 function open() {
@@ -20,9 +21,9 @@ function open() {
   el.append(document.getElementById('t-' + key).content.cloneNode(true)); el.querySelector('[data-short]').innerHTML = summary(key); host.replaceChildren(el);
   ROOMS[key].load().catch(e => { console.error(e); const p = document.createElement('p'); p.className = 'fail'; p.setAttribute('role', 'alert'); p.textContent = 'This page didn’t load fully. Check the connection and open it again.'; el.prepend(p); delete made[key]; });
 }
-// the gallery shows both at a similar height; one button brings the mechanism down to its real size beside the stone
+// the gallery shows them all at a similar height; one button brings the small ones down to real size beside the stone
 const real = document.getElementById('true');
-const scale = on => { hall.classList.toggle('real', on); real.setAttribute('aria-pressed', on); document.getElementById('shelf-note').textContent = (on ? 'All at the same scale. The stone is 112 cm tall, the mechanism’s case about 33 cm, and the disc 16 cm across.' : 'Not to scale: next to the stone, the mechanism is enlarged about 3.4 times and the disc about 5 times.') + ' The mechanism’s case is a reconstruction.'; };
+const scale = on => { hall.classList.toggle('real', on); real.setAttribute('aria-pressed', on); document.getElementById('shelf-note').textContent = (on ? 'All at the same scale. The stone is 112 cm tall, the mechanism’s case about 33 cm, the disc 16 cm across, and the Standard 50 cm long.' : 'Not to scale: next to the stone, the mechanism is enlarged about 3.4 times, the disc about 5 times and the Standard about 1.6 times.') + ' The mechanism’s case is a reconstruction.'; };
 real.onclick = () => scale(!hall.classList.contains('real')); scale(false);
 // a source number opens the notes at that source, without leaving the room
 host.addEventListener('click', e => { const a = e.target.closest('a.ref'); if (!a) return; e.preventDefault(); host.querySelector('#tab-notes').click(); const li = host.querySelector(a.getAttribute('href')); li.scrollIntoView({ block: 'center' }); li.classList.add('hit'); setTimeout(() => li.classList.remove('hit'), 1800); });
