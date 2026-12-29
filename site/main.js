@@ -11,11 +11,14 @@ const ROOMS = {
   ur: { title: 'Standard of Ur', at: ['ur', 'ur-story', 'ur-sides', 'ur-use'], load: () => import('./ur/room.js') },
   lewis: { title: 'Lewis Chessmen', at: ['lewis', 'lewis-board', 'lewis-sides', 'lewis-where'], load: () => import('./lewis/room.js') },
 };
-const host = document.getElementById('room'), hall = document.getElementById('hall'), time = document.getElementById('time'), made = {};
+const host = document.getElementById('room'), hall = document.getElementById('hall'), time = document.getElementById('time'), made = window.rooms = {}, home = document.querySelector('#museum a'); let kept = 0;
 function open() {
   const h = location.hash.slice(1), key = Object.keys(ROOMS).find(k => ROOMS[k].at.includes(h)), when = h === 'timeline';
-  document.querySelectorAll('#museum a').forEach(a => { const on = (a.dataset.k || undefined) === (key ?? (when ? 'time' : undefined)); if (on) { a.setAttribute('aria-current', 'page'); const bar = a.closest('nav,#museum'); for (const x of [bar, bar.parentElement]) if (x.scrollWidth > x.clientWidth) x.scrollLeft = a.offsetLeft - 90; } else a.removeAttribute('aria-current'); });
-  hall.hidden = !!key || when; host.hidden = !key; time.hidden = !when; if (when && !time.firstChild) timeline(time); document.title = key ? ROOMS[key].title : when ? 'Timeline of ancient artefacts' : 'Ancient artefacts';
+  // the first link stays pinned in the bar and, away from the gallery, says that it leads back
+  home.textContent = key || when ? '‹ All artefacts' : 'Ancient artefacts';
+  if (!hall.hidden) kept = hall.scrollTop;
+  document.querySelectorAll('#museum a').forEach(a => { const on = (a.dataset.k || undefined) === (key ?? (when ? 'time' : undefined)); if (on) { a.setAttribute('aria-current', 'page'); const bar = a.closest('nav,#museum'); for (const x of [bar, bar.parentElement]) if (x.scrollWidth > x.clientWidth) x.scrollLeft = a === home ? 0 : a.offsetLeft - home.offsetWidth - 8; } else a.removeAttribute('aria-current'); });
+  hall.hidden = !!key || when; host.hidden = !key; time.hidden = !when; if (!hall.hidden) hall.scrollTop = kept; if (when && !time.firstChild) timeline(time); document.title = key ? ROOMS[key].title : when ? 'Timeline of ancient artefacts' : 'Ancient artefacts';
   if (!key) return host.replaceChildren();          // a closed room stops drawing
   if (made[key]) { if (made[key].parentNode !== host) host.replaceChildren(made[key]); return; }
   const el = made[key] = document.createElement('div'); el.className = 'room'; el.id = 'room-' + key;

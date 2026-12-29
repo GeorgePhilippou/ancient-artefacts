@@ -5,7 +5,7 @@ import { PARTS } from './mesh.js';
 import { PIECES } from './pieces.js';
 import { reach, START, HOW } from './moves.js';
 import { sides } from './sides.js';
-const root = document.getElementById('room-lewis'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const root = window.rooms.lewis, $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('c'), stage = $('stage'); let view = 'meet', at = -1, spin = 0, spinTo = 0, dirty = true, camTo = null, has3D = true, gl, kind = 'set', era = 'then', sq = null, hop = null;
 const trouble = on => { $('no3d').hidden = !on; };
 try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, render() {} }; }

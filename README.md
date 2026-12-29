@@ -25,6 +25,8 @@ To add an artefact: an entry in `objects.js` (this alone puts it on the timeline
 
 `node tests/pages.cjs <folder>` drives the timeline and the three "Side by side" pages.
 
+`node tests/back.cjs <folder>` checks that "‹ All artefacts" is always on screen and works, and that leaving a room before it loads does not break it.
+
 ## Rosetta Stone (`site/rosetta/`)
 
 - `room.js` 3D stone, translation panel and script comparison; `decree.js` the full English text with its line numbers; `text.js` compared words and line positions; `crack.js` decode-a-name puzzle

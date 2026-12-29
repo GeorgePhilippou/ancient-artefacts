@@ -6,7 +6,7 @@ import { DECREE } from './decree.js';
 import { GREEK_TEXT } from './greek.js';
 import { crack } from './crack.js';
 
-const root = document.getElementById('room-rosetta'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = window.rooms.rosetta, $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const K = 1123 / 1579, FOOT = 1609, X = x => (x - 637) * K, Y = y => (FOOT - y) * K, DEEP = 284, TALL = 1490;   // picture pixels to mm, measured up from the foot
 const LEFT = 16, RIGHT = 1258, SPLIT = 20, TOP = FOOT - TALL / K;
 const canvas = $('c'), stage = $('stage');

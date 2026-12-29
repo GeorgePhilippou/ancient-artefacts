@@ -8,7 +8,7 @@ import { build, FOUND } from './machine.js';
 import { words as inscriptions } from './words.js';
 import { buildCovers, MANUAL, LOWER, FRONT_WORDS } from './covers.js';
 
-const root = document.getElementById('room-mech'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = window.rooms.mech, $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mod = (x, k) => ((x % k) + k) % k, wrap = x => mod(x + 180, 360) - 180;
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const STAGE_END = 4;

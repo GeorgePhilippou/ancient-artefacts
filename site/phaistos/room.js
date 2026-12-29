@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { NAMES, GROUPS, glyph } from './text.js';
-const root = document.getElementById('room-phaistos'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = window.rooms.phaistos, $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the lists of signs use a web font; the disc itself does not
 const sheet = () => new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&display=swap'; l.onload = () => r(true); l.onerror = () => { l.remove(); r(false); }; document.head.append(l); });
 let styled = false; (async () => { for (let n = 0; n < 8; n++) { try { styled ||= await sheet(); const all = await Promise.all(NAMES.map((_, i) => document.fonts.load('40px "Noto Sans Symbols 2"', glyph(i + 1)))); if (all.every(x => x.length)) return true; } catch {} await new Promise(r => setTimeout(r, 400 * 2 ** n)); } return false; })().then(ok => { $('fontnote').hidden = ok; });

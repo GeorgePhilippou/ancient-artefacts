@@ -3,7 +3,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { build, onFace, LEAN, LONG, SLANT } from './box.js';
 import { SCENES } from './scenes.js';
 import { sides } from './sides.js';
-const root = document.getElementById('room-ur'), $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = window.rooms.ur, $ = id => root.querySelector('#' + id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('c'), stage = $('stage'); let view = 'whole', era = 2, eraTo = null, dirty = true, camTo = null, spin = 0, spinTo = 0, side = 0, at = 0, has3D = true, gl;
 const trouble = on => { $('no3d').hidden = !on; };
 try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, render() {} }; }
