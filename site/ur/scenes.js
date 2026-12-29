@@ -1,5 +1,7 @@
 // The Standard of Ur, scene by scene, in reading order: bottom to top on each side. at: [left, top, right, bottom] as a share of the panel.
-const war = (a, b, c, d) => [a / 2000, b / 863, c / 2000, d / 863], peace = (a, b, c, d) => [a / 2000, b / 916, c / 2000, d / 916];
+// the numbers were read off earlier photographs; `to` moves them onto the present ones (both shifts are about 1%)
+const to = (x, y, [a, b, c, d, e, f]) => [x + a + b * x + c * y, y + d + e * x + f * y], W = [.0105, -.0096, -.0062, -.0006, .0018, -.0188], P = [.0085, -.0192, -.0031, .0165, -.005, -.0185];
+const war = (a, b, c, d) => [...to(a / 2000, b / 863, W), ...to(c / 2000, d / 863, W)], peace = (a, b, c, d) => [...to(a / 2000, b / 916, P), ...to(c / 2000, d / 916, P)];
 export const SCENES = [
   { side: 'war', at: war(55, 590, 510, 818), t: 'The wagons set out', see: 'A driver and a fighter ride on a heavy wagon with four solid wheels. Spare spears stand at the front. The team is walking.', mean: 'The story starts here, at the bottom left. Spoked wheels and horses had not reached Ur yet: the animals are donkeys or a wild cousin, four to a wagon.' },
   { side: 'war', at: war(470, 590, 1385, 818), t: 'The charge', see: 'Two more wagons. The legs of the animals stretch out as they speed up, and enemies lie under their hooves.', mean: 'It may be the same wagon drawn again and again, faster each time, a little like frames of a film. The fallen men are naked and bleeding, to show that they have lost.' },

@@ -9,7 +9,7 @@ for(const [n,w,h,d] of [['mac',1440,900,1],['ipad',834,1210,1],['ipadL',1210,834
  const shot=async k=>p.screenshot({path:`${out}/u-${n}-${k}.png`}),wide=async k=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,k+' overflows');
  await p.goto(`http://localhost:${srv.address().port}/?debug`);await p.waitForTimeout(600);await p.click('#shelf a[href="#ur"]');await p.waitForFunction('window.__u',null,{timeout:20000});await p.waitForTimeout(500);await shot('whole');await wide('whole');
  for(const e of [0,.5,1,1.5]){await p.evaluate(e=>__u.setEra(e),e);await p.waitForTimeout(150);await shot('era'+e)}
- await p.click('#stops [data-i="2"]');await p.waitForTimeout(3500);assert.equal(await p.inputValue('#era'),'2');await p.click('#flip');await p.waitForTimeout(1500);await shot('peace');
+ await p.click('#stops [data-i="2"]');await p.waitForTimeout(3500);assert.equal(await p.inputValue('#era'),'2');for(const [k,re] of [['end1',/One end/],['peace',/four sides/],['end2',/other end/]]){await p.click('#flip');await p.waitForTimeout(2200);await shot(k);assert.match(await p.textContent('#say'),re)}await p.click('#flip');await p.waitForTimeout(2200);await shot('war');
  for(const t of ['scenes','story','notes']){await p.click('#tab-'+t);await p.waitForTimeout(80);await shot('tab-'+t)}
  await p.click('[data-v=tour]');await p.waitForTimeout(1500);await shot('s1');assert.match(await p.textContent('#count'),/1 of 16/);assert(await p.isDisabled('#prev'));await wide('tour');
  for(let i=2;i<=16;i++){await p.click('#next');if([2,8,10,13,16].includes(i)){await p.waitForTimeout(2200);await shot('s'+i)}}
