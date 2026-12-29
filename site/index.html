@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Ancient artefacts</title>
-<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. The Standard of Ur rises from crushed pieces in a grave to the rebuilt mosaic box, with a tour of its 16 scenes of war and feasting and the ideas about what it was for. Each has a short statement of why it matters, the original words side by side with English (or, for the disc and the Standard, a reasoned account of what they could say), its history, evidence and sources. A timeline shows when each was made, lost and found, with a year slider. Black and white museum-catalogue look.">
+<meta name="claude:search" content="A small museum of ancient artefacts in interactive 3D. The gallery can switch to true relative size. The Antikythera mechanism goes from an X-ray scan of the corroded lump to a working geared machine. The Rosetta Stone goes from the broken slab to the whole stele, has a full plain-English translation linked to the lines on the stone, compares the same words in hieroglyphs, Demotic and Greek, and has a puzzle where you decode royal names. The Phaistos Disc is stamped sign by sign in soft clay, with a finder for its 45 signs and repeated patterns, and an account of why nobody can read it. The Standard of Ur rises from crushed pieces in a grave to the rebuilt mosaic box, with a tour of its 16 scenes of war and feasting and the ideas about what it was for. The Lewis Chessmen are eleven British Museum 3D scans you can pick up and turn, a full red and white set on a board, and a way to compare how each piece moved in about 1200 with today. Each has a short statement of why it matters, the original words side by side with English (or, for the disc, the Standard and the chessmen, a reasoned account of what they show), its history, evidence and sources. A timeline shows when each was made, lost and found, with a year slider. Black and white museum-catalogue look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head><body>
-<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#timeline" data-k="time">Timeline</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a><a href="#ur" data-k="ur">Standard of Ur</a></nav>
+<nav id="museum" aria-label="Artefacts"><a href="#gallery">Ancient artefacts</a><a href="#timeline" data-k="time">Timeline</a><a href="#then" data-k="mech">Mechanism</a><a href="#rosetta" data-k="rosetta">Rosetta Stone</a><a href="#phaistos" data-k="phaistos">Phaistos Disc</a><a href="#ur" data-k="ur">Standard of Ur</a><a href="#lewis" data-k="lewis">Lewis Chessmen</a></nav>
 <div id="hall">
-  <header><div><h1>Ancient artefacts</h1><p>Four objects: how they were made, what they mean, and what we still don’t know.</p></div><div class="acts"><a href="#timeline">See the timeline</a><button id="true" aria-pressed="false">Show true size</button></div></header>
+  <header><div><h1>Ancient artefacts</h1><p>Five objects: how they were made, what they mean, and what we still don’t know.</p></div><div class="acts"><a href="#timeline">See the timeline</a><button id="true" aria-pressed="false">Show true size</button></div></header>
   <div id="shelf">
     <a href="#then" class="obj" style="--w:244;--h:328;--k:3.42"><img src="hall-mech.webp" alt="The rebuilt Antikythera mechanism: a wooden case with a round bronze dial" width="812" height="1094"><h2>Antikythera mechanism</h2><p class="when">Greek, about 2nd to 1st century BC</p><p>A geared bronze machine that predicted the Sun, Moon and eclipses, more than a thousand years before anything similar is known.</p><span class="go">Open</span></a>
     <a href="#rosetta" class="obj" style="--w:872;--h:1123"><img src="hall-rosetta.webp" alt="The Rosetta Stone: a broken dark slab covered in three bands of writing" width="871" height="1123"><h2>Rosetta Stone</h2><p class="when">Egyptian, 27 March 196 BC</p><p>One decree in three scripts. It gave scholars the way back into Egyptian writing, which no one had been able to read for some 1,400 years.</p><span class="go">Open</span></a>
     <a href="#phaistos" class="obj" style="--w:161;--h:165;--k:5.2"><img src="hall-phaistos.webp" alt="The Phaistos Disc: a round clay plaque with a spiral of small stamped pictures" width="760" height="781"><h2>Phaistos Disc</h2><p class="when">Cretan, 2nd millennium BC</p><p>A clay disc stamped with a spiral of 242 small pictures. No one can read it, and nothing else like it has been found.</p><span class="go">Open</span></a>
     <a href="#ur" class="obj" style="--w:504;--h:218;--k:1.6"><img src="hall-ur.webp" alt="The Standard of Ur: a long blue mosaic box with three rows of small figures" width="942" height="408"><h2>Standard of Ur</h2><p class="when">Sumerian, about 2550 to 2400 BC</p><p>A mosaic box that tells a story in pictures: a war on one side and a feast on the other. Nobody knows what it was for.</p><span class="go">Open</span></a>
+    <a href="#lewis" class="obj" style="--w:176;--h:100;--k:4.6"><img src="hall-lewis.webp" alt="Three Lewis Chessmen: a warder biting his shield, a seated king and a seated queen" width="1056" height="600"><h2>Lewis Chessmen</h2><p class="when">Norse, about 1150 to 1200</p><p>Kings, queens and soldiers who bite their shields, carved for a game of chess with different rules from ours.</p><span class="go">Open</span></a>
   </div>
   <p id="shelf-note" aria-live="polite"></p>
 </div>
@@ -439,6 +440,107 @@
         <li id="r5"><a href="https://en.wikipedia.org/wiki/Royal_Cemetery_at_Ur">Royal Cemetery at Ur</a>, Wikipedia.</li>
         <li id="r6">LeastCommonAncestor, after BabelStone, <a href="https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_War_side.jpg">Standard of Ur, War side</a>, Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Changed here: trimmed, resized and brightened. The changed picture is shared under the same licence.</li>
         <li id="r7">LeastCommonAncestor, after Geni, <a href="https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_Peace.jpg">Standard of Ur, Peace</a>, Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Changed here: trimmed, resized and brightened. The changed picture is shared under the same licence.</li>
+      </ol>
+    </section>
+  </aside>
+</main>
+</template>
+<template id="t-lewis">
+<header id="top">
+  <h1>The Lewis Chessmen</h1>
+  <p>Walrus ivory, probably Norway, about 1150 to 1200. British Museum, London.</p>
+  <nav id="views" aria-label="View"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D scans of the chess pieces">
+    <canvas id="c"></canvas>
+    <div id="no3d" role="alert" hidden><h2>The 3D view can’t start</h2><p>This app or browser has 3D graphics switched off, often after a graphics fault. Quit it fully and open it again, or open this page in another browser. “Side by side” still shows the pieces.</p><button id="retry">Try again</button></div>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+    <button id="flip" class="corner" hidden>Show the back</button>
+    <div id="hint" class="tour"><p id="cap" aria-live="polite"></p><div><button id="all" hidden>All</button><button id="prev" aria-label="Previous piece" hidden>Back</button><span id="count"></span><button id="next">Start</button></div></div>
+    <div id="play" hidden><div id="kinds" role="group" aria-label="Piece"><button data-k="set">Full set</button><button data-k="king">King</button><button data-k="queen">Queen</button><button data-k="bishop">Bishop</button><button data-k="knight">Knight</button><button data-k="rook">Rook</button><button data-k="pawn">Pawn</button></div><div class="two" id="eras" role="group" aria-label="Rules"><button data-e="then">About 1200</button><button data-e="now">Today</button></div><p id="rule" aria-live="polite"></p></div>
+    <div id="sides" hidden></div>
+    <div id="compare" hidden><div class="in">
+      <h2>Where were they made?</h2>
+      <p>Nobody signed them. Most experts say Norway, because of the style of the carving.</p>
+      <div class="scroller"><table class="kinds reason"><thead><tr><th>Place</th><th>For it</th><th>How sure</th><th>Against it</th></tr></thead><tbody>
+        <tr><th>Trondheim, Norway</th><td data-l="For">A similar piece was found there, and the carved chairs look like the carving in Norwegian churches of the time<a href="#r6" class="ref">6</a></td><td data-l="How sure">Most likely</td><td data-l="Against">The case rests on style. No maker’s name survives</td></tr>
+        <tr><th>Iceland</th><td data-l="For">Icelandic calls this piece a bishop, as English does. Norwegian does not<a href="#r3" class="ref">3</a></td><td data-l="How sure">Doubted</td><td data-l="Against">Critics say Iceland had no patrons rich enough to pay for so much ivory<a href="#r3" class="ref">3</a></td></tr>
+        <tr><th>The Hebrides</th><td data-l="For">They were found here, and Lewis then belonged to the kingdom of Norway<a href="#r6" class="ref">6</a></td><td data-l="How sure">Doubted</td><td data-l="Against">Similar carving is known from Norway, not from Lewis</td></tr>
+      </tbody></table></div>
+      <h2>Who hid them?</h2>
+      <p>Nobody knows. They may have been the stock of a merchant sailing from Norway to Ireland or the Isle of Man. Or they may have belonged to a powerful person on Lewis, such as a prince or a bishop.<a href="#r6" class="ref">6</a></p>
+      <h2>How many sets?</h2>
+      <p>At least four, going by the kings and queens. Some pieces are missing.</p>
+      <div class="scroller"><table class="kinds bars need"><thead><tr><th>Piece</th><th>Found in 1831</th><th>Four sets need</th></tr></thead><tbody><tr><th>Kings</th><td class="bar"><i style="--v:8"></i><b>8</b></td><td>8</td></tr><tr><th>Queens</th><td class="bar"><i style="--v:8"></i><b>8</b></td><td>8</td></tr><tr><th>Bishops</th><td class="bar"><i style="--v:16"></i><b>16</b></td><td>16</td></tr><tr><th>Knights</th><td class="bar"><i style="--v:15"></i><b>15</b></td><td>16</td></tr><tr><th>Warders</th><td class="bar"><i style="--v:12"></i><b>12</b></td><td>16</td></tr><tr><th>Pawns</th><td class="bar"><i style="--v:19"></i><b>19</b></td><td>64</td></tr></tbody></table></div>
+      <p class="note">That makes 78 chess pieces. With 14 counters and a belt buckle, the hoard had 93 objects.<a href="#r2" class="ref">2</a> The pawns vary so much in size that there may have been five sets or more.</p>
+      <h2>The one in the drawer</h2>
+      <p>In 1964 an antiques dealer in Edinburgh bought a small ivory soldier for £5. His family kept it in a drawer. In 2019 it was recognised as a missing warder, and sold for £735,000.<a href="#r2" class="ref">2</a><a href="#r7" class="ref">7</a> If it belongs with the rest, one knight and three warders are still out there.</p>
+      <h2>Where should they be?</h2>
+      <p>The British Museum has 82 of the objects and the National Museum of Scotland has 11. In 2007 politicians in Scotland called for the London pieces to go back. The museum has kept them, and has lent six to the museum on Lewis since 2015.<a href="#r2" class="ref">2</a></p>
+      <p><button class="link" data-go="meet">Meet the pieces</button></p>
+    </div></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Details"><button role="tab" id="tab-mean" aria-controls="p-mean" aria-selected="true">Meaning</button><button role="tab" id="tab-scenes" aria-controls="p-scenes" aria-selected="false">Pieces</button><button role="tab" id="tab-story" aria-controls="p-story" aria-selected="false">History</button><button role="tab" id="tab-notes" aria-controls="p-notes" aria-selected="false">Evidence</button></div>
+    <section id="p-mean" role="tabpanel" aria-labelledby="tab-mean">
+      <div data-short="lewis"></div>
+      <h2>What they are</h2>
+      <p>Small carved figures for playing chess, most of them cut from walrus tusk. There are kings, queens, bishops, knights and soldiers called warders. The pawns are plain, like little gravestones.</p>
+      <h2>What they mean</h2>
+      <p>Chess began in India as a game about an army. By the time it reached the north of Europe, the army had become a court. An adviser had turned into a queen, and an elephant into a bishop. The chariot became a soldier, and four of the soldiers bite their shields, like the berserkers of the Norse sagas.</p>
+      <h2>Red against white</h2>
+      <p>Today chess is black against white. These were probably red against white. When they were studied in 1832, some pieces were still red. The colour has gone since, but tests found traces of mercury, which is in the red paint cinnabar.<a href="#r2" class="ref">2</a><a href="#r6" class="ref">6</a></p>
+      <p><button class="link" data-go="board">See the full set, and try the old rules</button></p>
+      <h2>Why do they look so glum?</h2>
+      <p>Their round eyes and long faces look funny to us. The carvers probably did not mean it that way. To them, the faces may have shown strength, anger or deep thought.<a href="#r2" class="ref">2</a></p>
+    </section>
+    <section id="p-scenes" role="tabpanel" aria-labelledby="tab-scenes" hidden>
+      <section id="what"></section>
+      <p class="note">Choose a piece here, or tap one in the picture.</p>
+      <div id="list"></div>
+    </section>
+    <section id="p-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+      <h2>The world they came from</h2>
+      <p>Around 1200, the Isle of Lewis belonged to the kingdom of Norway. Its people were partly Gaelic and partly Norse. Ships linked it with Norway, Ireland and the Isle of Man.<a href="#r6" class="ref">6</a></p>
+      <p>The ivory had come even further. It was probably from walruses hunted in Greenland, traded to Norway to be carved.<a href="#r6" class="ref">6</a></p>
+      <p>Chess was a game for rich and powerful people, and a way to practise the thinking of war. The Church did not always approve. In 1061 a bishop of Florence was told off for playing it.<a href="#r5" class="ref">5</a></p>
+      <h2>Their journey</h2>
+      <ol class="lines time">
+        <li><b>About 1150 to 1200</b><span>Carved, probably in Trondheim, by several people working together.</span></li>
+        <li><b>Some time after</b><span>Hidden or lost on the west coast of Lewis. No one knows when or why.</span></li>
+        <li><b>1831</b><span>Found near Uig, in the west of the island. The finder is later named as Malcolm MacLeod. In April they are shown in Edinburgh.</span></li>
+        <li><b>1831 to 1832</b><span>The dealer splits them up. The British Museum buys 82 for 80 guineas, thinking that is all of them. A collector in Edinburgh has the rest.</span></li>
+        <li><b>1888</b><span>Those eleven are bought for the national museum in Edinburgh.</span></li>
+        <li><b>2019</b><span>A missing warder is recognised, after 55 years with one family.</span></li>
+      </ol>
+      <p class="note">From sources 2, 3 and 6.</p>
+      <h2>How the game changed</h2>
+      <p>The rules on the board here are the old ones, brought to Europe from the Islamic world. Around 1300, pawns began to take two steps on their first move. In the late 1400s the queen and bishop got the long moves they have now, and the game became much faster.<a href="#r5" class="ref">5</a></p>
+    </section>
+    <section id="p-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <h2>What is known, and what is guessed</h2>
+      <table><thead><tr><th>Part</th><th>Evidence</th></tr></thead><tbody>
+        <tr><td>Shape and colour</td><td>Real scans, made by the British Museum from hundreds of photographs.<a href="#r1" class="ref">1</a> Brightened a little here</td></tr>
+        <tr><td>Size</td><td>The scan file does not keep the pieces to one scale, so each was set to the height the museum gives.<a href="#r8" class="ref">8</a> Its records and other lists differ by up to 3 mm</td></tr>
+        <tr><td>Date</td><td>About 1150 to 1200, from the clothes, hats and shields. Two radiocarbon tests on the warder sold in 2019 gave later dates, between about 1280 and 1480, and this has not been explained<a href="#r3" class="ref">3</a></td></tr>
+        <tr><td>Red side</td><td>Two pieces here, the berserker and one queen, were called red in 1832.<a href="#r3" class="ref">3</a> The shade of red, and which other pieces were red, are guesses</td></tr>
+        <tr><td>The full set</td><td>Built by repeating the eleven scans. It is not one of the original sets</td></tr>
+        <tr><td>The board</td><td>Invented. No board was found. Its squares are 62 mm wide, to fit the largest piece</td></tr>
+        <tr><td>The rules in about 1200</td><td>Those of the older game, shatranj.<a href="#r4" class="ref">4</a> Rules varied from place to place, and nothing found with the pieces says which were used</td></tr>
+        <tr><td>Where they were found</td><td>Reported as Uig Bay. Some experts prefer Mealista, about 10 km to the south<a href="#r2" class="ref">2</a></td></tr>
+        <tr><td>What you see, and what it may mean</td><td>Written by Claude, an AI, from the scans and the sources below. Not reviewed by a specialist</td></tr>
+      </tbody></table>
+      <h2>Sources</h2>
+      <ol>
+        <li id="r1">The British Museum, <a href="https://sketchfab.com/3d-models/lewis-chess-set-eddbebab12424c8aa610a21b9b7e19e5">Lewis Chess Set</a>, Sketchfab. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Changed here: turned upright, resized, brightened and compressed, and tinted red for one side of the board. The scans may not be used to make money.</li>
+        <li id="r2"><a href="https://en.wikipedia.org/wiki/Lewis_chessmen">Lewis chessmen</a>, Wikipedia, for the discovery, the numbers and the debates.</li>
+        <li id="r3"><a href="https://en.wikipedia.org/wiki/Game_pieces_of_the_Lewis_chessmen_hoard">Game pieces of the Lewis chessmen hoard</a>, Wikipedia, for the piece-by-piece list and the dating.</li>
+        <li id="r4"><a href="https://en.wikipedia.org/wiki/Shatranj">Shatranj</a>, Wikipedia, for the old rules and names.</li>
+        <li id="r5"><a href="https://en.wikipedia.org/wiki/History_of_chess">History of chess</a> and <a href="https://en.wikipedia.org/wiki/Queen_(chess)">Queen (chess)</a>, Wikipedia.</li>
+        <li id="r6"><a href="https://www.nms.ac.uk/explore-our-collections/stories/scottish-history-and-archaeology/lewis-chess-pieces/">The story of the Lewis chess pieces</a>, National Museums Scotland.</li>
+        <li id="r7"><a href="https://www.irishtimes.com/life-and-style/homes-and-property/fine-art-antiques/lost-lewis-chessmen-piece-bought-for-5-sells-for-735-000-1.3945226">Lost Lewis Chessmen piece bought for £5 sells for £735,000</a>, The Irish Times, 2019.</li>
+        <li id="r8">The British Museum, <a href="https://sketchfab.com/britishmuseum/collections/lewis-chessmen">Lewis Chessmen collection</a>, Sketchfab, for the description and height of each piece.</li>
       </ol>
     </section>
   </aside>

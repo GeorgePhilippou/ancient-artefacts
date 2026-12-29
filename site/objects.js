@@ -21,6 +21,11 @@ export const OBJECTS = [
     facts: [['Made', 'The Greek world, between about 205 and 60 BC'], ['Found', '1901, by sponge divers, in a shipwreck off Antikythera'], ['Now in', 'National Archaeological Museum, Athens']],
     why: 'It proves that Greek makers could build a working model of the sky in bronze gears, about 2,000 years ago. When it was found, most scholars could not believe it was that old.',
     unique: 'No other machine like it survives from the ancient world. Nothing as complex is known again until the great clocks of the 1300s.' },
+  { key: 'lewis', name: 'Lewis Chessmen', at: 'lewis', img: 'hall-lewis.webp', made: [1150, 1200], found: 1831,
+    then: [[1200, 'Hidden or lost on the Isle of Lewis by some later date'], [1831, 'Found. Most are now in London']],
+    facts: [['Made', 'Probably Trondheim, Norway, about 1150 to 1200'], ['Found', '1831, near Uig on the Isle of Lewis, Scotland'], ['Now in', 'British Museum, London (82), and National Museum of Scotland, Edinburgh (11)']],
+    why: 'They show chess at a turning point. The army of the Indian game has become a European court, with queens and bishops. The Norse world is still there too, in soldiers who bite their shields.',
+    unique: 'Few medieval chess sets survive at all. Here there are 78 pieces from at least four of them, with some of the earliest bishops known on any chessboard.' },
 ];
 // Well-known dates, to compare with. Shown under the timeline.
 export const EVENTS = [[-2560, 'Great Pyramid built'], [-1323, 'Tutankhamun dies'], [-776, 'First recorded Olympic Games'], [-438, 'Parthenon completed'], [-323, 'Alexander the Great dies'], [-44, 'Julius Caesar killed'], [394, 'Last known hieroglyphs carved'], [476, 'Western Roman Empire falls'], [1066, 'Battle of Hastings'], [1455, 'Gutenberg prints the Bible'], [1969, 'First people on the Moon']];
