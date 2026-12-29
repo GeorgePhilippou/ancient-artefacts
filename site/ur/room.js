@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
+import { closer } from '../closer.js';
 import { build, onFace, LEAN, LONG, SLANT } from './box.js';
 import { SCENES } from './scenes.js';
 import { sides } from './sides.js';
@@ -9,9 +10,10 @@ const trouble = on => { $('no3d').hidden = !on; };
 try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, render() {} }; }
 canvas.addEventListener('webglcontextlost', () => trouble(true)); canvas.addEventListener('webglcontextrestored', () => { trouble(false); dirty = true; }); $('retry').onclick = () => location.reload();
 gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.toneMapping = THREE.ACESFilmicToneMapping;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 20, 9000), orbit = new OrbitControls(cam, canvas); orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.minDistance = 90; orbit.maxDistance = 4000; orbit.addEventListener('change', () => dirty = true);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 20, 9000), orbit = new OrbitControls(cam, canvas); orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.maxDistance = 4000; orbit.addEventListener('change', () => dirty = true);
 const lamp = (c, p, ...at) => { const l = new THREE.DirectionalLight(c, p); l.position.set(...at); cam.add(l); }; scene.add(cam, new THREE.AmbientLight('#fff', .7)); lamp('#fff1dc', 2.6, -1.4, 1.5, .8); lamp('#e4ecff', .8, 1.5, -.3, .9);
 const { box, pose, light, picks } = await build(); scene.add(box);
+const look = closer({ canvas, stage, cam, orbit, scene, calm, min: 110, start: () => camTo = null, reset: () => frame() });
 
 /* from the ground to the museum: 0 in the grave, 1 lifted, 2 rebuilt */
 const STAGES = ['In the grave', 'Lifted out', 'Rebuilt'];
@@ -27,7 +29,7 @@ function frame(now) {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || flat()) return; const pane = $(view === 'whole' ? 'story' : 'hint').offsetHeight, tan = Math.tan(cam.fov * Math.PI / 360), free = Math.max(110, h - pane); $('scale').style.visibility = view === 'whole' && side % 2 && w < 600 ? 'hidden' : ''; if (pane) cam.setViewOffset(w, h, 0, pane / 2, w, h); else cam.clearViewOffset();
   let to = O.clone(), dir, d; if (view === 'tour') { const [a, b, c, e] = SCENES[at].at, W = (c - a) * LONG * 1.16, H = (e - b) * SLANT * 1.3; to = onFace((a + c) / 2, (b + e) / 2); dir = new THREE.Vector3(0, Math.sin(LEAN), Math.cos(LEAN)); d = Math.max(H / 2 / tan * h / free, W / 2 / tan / cam.aspect); }
   else { const k = Math.min(1, Math.max(0, 1.4 - era)); dir = new THREE.Vector3(-.3 * (1 - k), .2 + .9 * k, 1).normalize(); to.y = -60 * k; const wide = Math.max(0, 1 - Math.abs(era - 1.1)); d = Math.max((135 + 75 * k + 45 * wide) / tan * h / free, (270 + 120 * k + 70 * wide) / tan / cam.aspect) + 60; if (era > 1.5) d = Math.max(d, 130 / tan * h / free + LONG / 2); if (era > 1.5 && side % 2) { dir.set(0, .06, 1).normalize(); d = 128 / tan * h / free + LONG / 2; } }       // far enough back to turn it end on without cutting it off
-  const pos = dir.multiplyScalar(d).add(to); if (now || calm) { cam.position.copy(pos); orbit.target.copy(to); camTo = null; } else camTo = { pos, to }; dirty = true;
+  const pos = dir.multiplyScalar(d).add(to); look.home(pos, to); if (now || calm) { cam.position.copy(pos); orbit.target.copy(to); camTo = null; } else camTo = { pos, to }; dirty = true;
 }
 const showTab = k => { for (const x of TABS) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } root.querySelector('aside').scrollTop = 0; };
 function setView(v, now) {
@@ -56,7 +58,7 @@ function show(i, now) {
 $('prev').onclick = () => at && show(at - 1); $('next').onclick = () => at < SCENES.length - 1 && show(at + 1);
 $('list').onclick = e => { const i = e.target.dataset.i; if (!i) return; if (view === 'tour') { show(+i); root.querySelector('aside').scrollTop = 0; } else { at = +i; go('tour'); } };
 { let from = null; canvas.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; camTo = null; }); const ray = new THREE.Raycaster();       // a tap on the box opens the scene under it
-  canvas.addEventListener('pointerup', e => { if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6 || view === 'whole' && era < 1.98) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = ray.intersectObjects(picks)[0]; if (!h?.uv) return; const side = h.object === picks[0] ? 'war' : 'peace', u = h.uv.x, v = 1 - h.uv.y, i = SCENES.findIndex(s => s.side === side && u >= s.at[0] && u <= s.at[2] && v >= s.at[1] && v <= s.at[3]); if (i < 0) return; if (view === 'tour') show(i); else { at = i; go('tour'); } }); }
+  canvas.addEventListener('pointerup', e => { if (look.pinched || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6 || view === 'whole' && era < 1.98) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const h = ray.intersectObjects(picks)[0]; if (!h?.uv) return; const side = h.object === picks[0] ? 'war' : 'peace', u = h.uv.x, v = 1 - h.uv.y, i = SCENES.findIndex(s => s.side === side && u >= s.at[0] && u <= s.at[2] && v >= s.at[1] && v <= s.at[3]); if (i < 0) return; if (view === 'tour') show(i); else { at = i; go('tour'); } }); }
 
 /* loop */
 let bar = '', prev = performance.now();
@@ -68,7 +70,7 @@ function tick(now) {
   if (eraTo !== null) { const d = eraTo - era, st = dt * .5; setEra(Math.abs(d) <= st ? eraTo : era + Math.sign(d) * st); if (era === eraTo) eraTo = null; frame(); }
   if (spin !== spinTo) { const d = spinTo - spin; spin = Math.abs(d) < .004 ? spinTo : spin + d * (1 - Math.exp(-dt * 6)); dirty = true; }
   if (camTo) { const k = 1 - Math.exp(-dt * 4); cam.position.lerp(camTo.pos, k); orbit.target.lerp(camTo.to, k); if (cam.position.distanceTo(camTo.pos) < .5) { cam.position.copy(camTo.pos); orbit.target.copy(camTo.to); camTo = null; } dirty = true; }
-  orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
+  look.tick(dt); orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
 }
 { const v = Object.keys(VIEWS).find(k => VIEWS[k][1] === location.hash.slice(1)) ?? 'whole'; setView(v, true); size(); requestAnimationFrame(tick); }
-if (new URLSearchParams(location.search).has('debug')) window.__u = { setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); spin = spinTo; frame(true); draw(); }, show: i => { show(i, true); spin = spinTo; draw(); }, turn: q => { turn(q); spin = spinTo; frame(true); draw(); }, cam, orbit, draw };
+if (new URLSearchParams(location.search).has('debug')) window.__u = { setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); spin = spinTo; frame(true); draw(); }, show: i => { show(i, true); spin = spinTo; draw(); }, turn: q => { turn(q); spin = spinTo; frame(true); draw(); }, cam, orbit, look, draw };

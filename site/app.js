@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { closer } from './closer.js';
 import { TEETH, LOST, RATE, YEAR, DAYS_PER_CRANK, TAU, TRAINS, readings } from './model.js';
 import { START, EPOCH, SYNODIC, ECLIPSES } from './start.js';
 import { sky, fromJD, toJD, phaseTime } from './sky.js';
@@ -27,7 +28,7 @@ $('retry').onclick = () => location.reload();
 gl.setPixelRatio(Math.min(devicePixelRatio, 2));
 gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 10, 4000), orbit = new OrbitControls(cam, canvas);
-orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.minDistance = 120; orbit.maxDistance = 2200; orbit.addEventListener('change', () => dirty = true);
+orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.maxDistance = 2200; orbit.addEventListener('change', () => dirty = true);
 if (has3D) { // soft studio light for the metal to reflect
   const room = new THREE.Scene(); room.background = new THREE.Color('#3a4146');
   for (const [x, y, z, w, h, c, i] of [[-6, 8, 5, 7, 5, '#fff3d6', 7], [8, 3, 5, 3, 8, '#d9f3ff', 4], [0, 4, -9, 12, 4, '#ffe2b0', 4], [0, -8, 3, 10, 3, '#8b979e', 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); }
@@ -36,6 +37,8 @@ if (has3D) { // soft studio light for the metal to reflect
 const key = new THREE.DirectionalLight('#fff1d0', 1.7); key.position.set(-.6, .9, 1.2); const rear = new THREE.DirectionalLight('#fff1d0', 1.7); rear.position.set(.6, .9, -1.2); scene.add(key, rear);
 await Promise.race([Promise.resolve(window.greekFont).then(() => Promise.all([400, 700].map(w => document.fonts?.load(w + ' 20px "GFS Neohellenic"', 'ΑΒΓΣΩ abc 123')))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 const mc = build(Math.min(8, Math.floor(gl.capabilities.maxTextureSize / PLATE.h))); scene.add(mc.root);
+
+const look = closer({ canvas, stage, cam, orbit, scene, calm, min: 55, start: () => camTo = null, reset: () => frame(view) });
 
 /* views */
 const STAGES = [
@@ -67,13 +70,13 @@ function frame(v, now) {
     target.set(one ? one.position.x : closed ? 8 : n ? 0 : 30, one ? PLATE.cy + (near === 'back' ? 62 : 0) : PLATE.cy, one ? one.position.z : 0);
     const free = H0 - pane; pos.set(...(closed ? [.42, .16, 1] : dir)).normalize().multiplyScalar(Math.max(h / 2 / tan * H0 / (free - 50), w / 2 / tan / cam.aspect * 1.04) + (one ? 0 : 50)).add(target);
   }
-  if (now || calm) { cam.position.copy(pos); orbit.target.copy(target); camTo = null; } else camTo = { pos, target };
+  look.home(pos, target); if (now || calm) { cam.position.copy(pos); orbit.target.copy(target); camTo = null; } else camTo = { pos, target };
   dirty = true;
 }
 // the lump is smaller than the finished machine, so step back as the case arrives
 const eraScale = s => .55 + .45 * Math.min(1, Math.max(0, (s - 2.1) / 1.2));
 function setEra(s) {
-  const k = eraScale(s) / eraScale(era); era = s; mc.story(s); if (view === 'then') { cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target); if (camTo) camTo.pos.sub(camTo.target).multiplyScalar(k).add(camTo.target); }
+  const k = eraScale(s) / eraScale(era); era = s; mc.story(s); if (view === 'then') { look.grow(k); cam.position.sub(orbit.target).multiplyScalar(k).add(orbit.target); if (camTo) camTo.pos.sub(camTo.target).multiplyScalar(k).add(camTo.target); }
   const i = Math.round(s); $('era').value = s; $('era').setAttribute('aria-valuetext', STAGES[i][0]); if ($('say').dataset.i !== String(i)) { $('say').dataset.i = i; $('say').textContent = STAGES[i][1]; }
   root.querySelectorAll('#stops button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('wheel').hidden = view === 'then' && s < 3.95; dirty = true;
 }
@@ -186,7 +189,7 @@ const used = () => {};
 canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, e.pointerId]; camTo = null;
   if (canGrab() && cast(e, [mc.grab]).length) { stop(); hold = { y: e.clientY, t }; orbit.enabled = false; canvas.setPointerCapture(e.pointerId); used(); e.stopImmediatePropagation(); } }, true);
 canvas.addEventListener('pointermove', e => { if (hold) return set(hold.t + (e.clientY - hold.y) / 260 * DAYS_PER_CRANK); if (e.pointerType === 'mouse' && !e.buttons) canvas.style.cursor = canGrab() && cast(e, [mc.grab]).length ? 'grab' : ''; });
-const lift = e => { if (hold) { hold = null; orbit.enabled = true; } else if (down && e.type === 'pointerup' && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && view === 'covers') { if (!lidTo) { const hit = near ? null : ['front', 'back'].find(k => cast(e, covers[k].children).length); near = hit ?? null; $('hint-text').textContent = near ? 'Dark letters survive, red ones are restored, and faint lines mark lost text. Select the cover again to go back.' : CAPTION.covers; if (near === 'front') $('hint-text').textContent = 'Words reported from the front cover. Their places on the plate are not known. Select the cover again to go back.'; frame('covers'); } }
+const lift = e => { if (hold) { hold = null; orbit.enabled = true; } else if (look.pinched) down = null; else if (down && e.type === 'pointerup' && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && view === 'covers') { if (!lidTo) { const hit = near ? null : ['front', 'back'].find(k => cast(e, covers[k].children).length); near = hit ?? null; $('hint-text').textContent = near ? 'Dark letters survive, red ones are restored, and faint lines mark lost text. Select the cover again to go back.' : CAPTION.covers; if (near === 'front') $('hint-text').textContent = 'Words reported from the front cover. Their places on the plate are not known. Select the cover again to go back.'; frame('covers'); } }
   else if (!hold && down && e.type === 'pointerup' && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && !VIEWS[view][3]) { const h = cast(e, Object.values(view === 'real' ? mc.real : mc.gears).filter(m => m.visible))[0]; if (h) pick(h.object.userData.gear); else if (picked) pick(picked); } down = null; };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 const W = $('wheel'); let last = null; const at = e => { const r = W.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
@@ -242,12 +245,12 @@ function tick(now) {
   if (lid !== lidTo) setLid(Math.abs(lidTo - lid) <= dt * .7 ? lidTo : lid + Math.sign(lidTo - lid) * dt * .7);
   if (eraTo !== null) { const d = eraTo - era, st = dt * .75; setEra(Math.abs(d) <= st ? eraTo : era + Math.sign(d) * st); if (era === eraTo) eraTo = null; }
   if (camTo) { const k = 1 - Math.exp(-dt * 5); cam.position.lerp(camTo.pos, k); orbit.target.lerp(camTo.target, k); const len = camTo.pos.distanceTo(camTo.target); cam.position.sub(orbit.target).setLength(len).add(orbit.target); if (cam.position.distanceTo(camTo.pos) < .6) camTo = null; dirty = true; }
-  orbit.update(); if (dirty && view !== 'words') { dirty = false; draw(now); }
+  look.tick(dt); orbit.update(); if (dirty && view !== 'words') { dirty = false; draw(now); }
   if (now - saved > 1500) { saved = now; try { localStorage.antikythera = JSON.stringify({ t }); } catch {} }
 }
 window.claude?.hot?.snapshot?.(() => ({ t }));
 const h0 = location.hash.slice(1); mc.explode(1); setEra(0); setView(VIEWS[h0] ? h0 : 'then', true); size(); info(); requestAnimationFrame(tick);
-if (new URLSearchParams(location.search).has('debug')) window.__m = { set, setEra: s => { setEra(s); draw(); }, setView: v => { setView(v, true); draw(); }, follow, pick, draw, cam, orbit, mc, readings: () => readings(t, START), get t() { return t; } };
+if (new URLSearchParams(location.search).has('debug')) window.__m = { set, setEra: s => { setEra(s); draw(); }, setView: v => { setView(v, true); draw(); }, follow, pick, draw, cam, orbit, look, mc, readings: () => readings(t, START), get t() { return t; } };
 
 // the real gears follow once the page is up
 if (has3D) import('./recovered.js').then(async ({ default: list }) => { const { unpack } = await import('./scan.js'); for (const p of list) mc.addReal(p.g, await unpack(p)); mc.story(view === 'then' ? era : view === 'real' ? -1 : STAGE_END); paint(); catalogue(); info(); document.body.dataset.real = list.length; }).catch(e => console.warn('Real gears did not load', e));

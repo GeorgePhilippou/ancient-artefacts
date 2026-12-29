@@ -25,6 +25,8 @@ To add an artefact: an entry in `objects.js` (this alone puts it on the timeline
 
 `node tests/pages.cjs <folder>` drives the timeline and the three "Side by side" pages.
 
+`closer.js` is the zoom that every room shares: scroll or pinch goes to the point of the surface under the pointer, and dragging then slides along the surface. `node tests/closer.cjs <folder>` checks it in every room.
+
 `node tests/back.cjs <folder>` checks that "‹ All artefacts" is always on screen and works, and that leaving a room before it loads does not break it.
 
 ## Rosetta Stone (`site/rosetta/`)

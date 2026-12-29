@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
+import { closer } from '../closer.js';
 import { build, sharp, SQ } from './model.js';
 import { PARTS } from './mesh.js';
 import { PIECES } from './pieces.js';
@@ -11,8 +12,9 @@ const trouble = on => { $('no3d').hidden = !on; };
 try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, render() {} }; }
 canvas.addEventListener('webglcontextlost', () => trouble(true)); canvas.addEventListener('webglcontextrestored', () => { trouble(false); dirty = true; }); $('retry').onclick = () => location.reload();
 gl.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, 10, 9000), orbit = new OrbitControls(cam, canvas); orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.minDistance = 90; orbit.maxDistance = 5000; orbit.maxPolarAngle = 1.62; orbit.addEventListener('change', () => dirty = true);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, 10, 9000), orbit = new OrbitControls(cam, canvas); orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.maxDistance = 5000; orbit.maxPolarAngle = 1.62; orbit.addEventListener('change', () => dirty = true);
 const { group, board, solo, army, lone, mark, spot, tiles } = await build(); scene.add(group, board);
+const look = closer({ canvas, stage, cam, orbit, scene, calm, min: 55, start: () => camTo = null, reset: () => frame() });
 
 /* where the pieces stand: one row on a wide screen, two on a narrow one */
 let tight = null;
@@ -33,7 +35,7 @@ function frame(now) {
   else { to = V(0, tight ? 68 : 45, 0); dir = V(0, tight ? .3 : .22, 1); for (const p of PIECES) { const s = solo[p.id].position, r = PARTS[p.id].span[0] / 2 + 4; for (const x of [-r, r]) P.push(V(s.x + x, s.y, s.z + 16), V(s.x + x, s.y + p.tall, s.z)); } }
   dir.normalize(); const right = V(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(right); let d = 0, lo = 9, hi = -9; const need = () => { d = 0; for (const p of P) { const q = p.clone().sub(to), z = q.dot(dir); d = Math.max(d, z + Math.abs(q.dot(right)) / tan / cam.aspect * 1.05, z + Math.abs(q.dot(up)) / tan * h / free * 1.05); } }; need();
   for (let i = 0; i < 6; i++) { lo = 9; hi = -9; for (const p of P) { const q = p.clone().sub(to), y = q.dot(up) / (d - q.dot(dir)); lo = Math.min(lo, y); hi = Math.max(hi, y); } to.addScaledVector(up, (lo + hi) / 2 * d); need(); }
-  const pos = dir.multiplyScalar(d).add(to); if (now || calm) { cam.position.copy(pos); orbit.target.copy(to); camTo = null; } else camTo = { pos, to }; dirty = true;
+  const pos = dir.multiplyScalar(d).add(to); look.home(pos, to); if (now || calm) { cam.position.copy(pos); orbit.target.copy(to); camTo = null; } else camTo = { pos, to }; dirty = true;
 }
 const showTab = k => { for (const x of TABS) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } root.querySelector('aside').scrollTop = 0; };
 function show(i, now) {
@@ -62,10 +64,10 @@ root.addEventListener('click', e => { const d = e.target.dataset; if (d.go) go(d
 $('list').innerHTML = `<ol class="scenes">${PIECES.map((p, i) => `<li><button data-i="${i}">${p.t}</button></li>`).join('')}</ol>`;
 $('list').onclick = e => { const i = e.target.dataset.i; if (!i) return; at = +i; if (view === 'meet') show(at); else go('meet'); };
 $('prev').onclick = () => at > 0 && show(at - 1); $('next').onclick = () => at < PIECES.length - 1 && show(at + 1); $('all').onclick = () => { show(-1); showTab('mean'); };
-$('flip').onclick = () => { spinTo = spinTo ? 0 : Math.PI; $('flip').textContent = spinTo ? 'Show the front' : 'Show the back'; if (calm) spin = spinTo; dirty = true; };
+$('flip').onclick = () => { if (look.close) frame(); spinTo = spinTo ? 0 : Math.PI; $('flip').textContent = spinTo ? 'Show the front' : 'Show the back'; if (calm) spin = spinTo; dirty = true; };
 $('kinds').onclick = e => { const k = e.target.dataset.k; if (k) play(k); }; $('eras').onclick = e => { const k = e.target.dataset.e; if (k) { era = k; play(); } };
 { let from = null; canvas.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; camTo = null; }); const ray = new THREE.Raycaster();       // tap a piece to pick it up, or a dot to move there
-  canvas.addEventListener('pointerup', e => { if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
+  canvas.addEventListener('pointerup', e => { if (look.pinched || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
     if (view === 'meet' && at < 0) { const h = ray.intersectObjects(Object.values(solo), false)[0]; if (h) show(PIECES.findIndex(p => p.id === h.object.name)); }
     else if (view === 'board' && kind !== 'set' && !hop) { const h = ray.intersectObject(tiles)[0]; if (!h) return; const f = h.instanceId % 8, q = h.instanceId >> 3; if (!reach(kind, era, ...sq).some(([a, b]) => a === f && b === q)) return; hop = calm ? null : { a: spot(...sq), b: spot(f, q), k: 0 }; sq = [f, q]; play(); } }); }
 
@@ -82,7 +84,7 @@ function tick(now) {
   if (spin !== spinTo) { const d = spinTo - spin; spin = Math.abs(d) < .004 ? spinTo : spin + d * (1 - Math.exp(-dt * 6)); dirty = true; }
   if (hop) { hop.k = Math.min(1, hop.k + dt * 2.4); const m = lone[kind], k = hop.k * hop.k * (3 - 2 * hop.k); m.position.copy(hop.a).lerp(hop.b, k); m.position.y = Math.sin(k * Math.PI) * 45; if (hop.k === 1) hop = null; dirty = true; }
   if (camTo) { const k = 1 - Math.exp(-dt * 5); cam.position.lerp(camTo.pos, k); orbit.target.lerp(camTo.to, k); if (cam.position.distanceTo(camTo.pos) < .5) { cam.position.copy(camTo.pos); orbit.target.copy(camTo.to); camTo = null; } dirty = true; }
-  orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
+  look.tick(dt); orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
 }
 { const v = Object.keys(VIEWS).find(k => VIEWS[k][1] === location.hash.slice(1)) ?? 'meet'; setView(v, true); size(); requestAnimationFrame(tick); }
-if (new URLSearchParams(location.search).has('debug')) window.__l = { setView: v => { setView(v, true); draw(); }, show: i => { show(i, true); draw(); }, play: (k, e) => { era = e ?? era; play(k, true); draw(); }, solo, group, step, scene, cam, orbit, gl, draw, at: () => ({ at, kind, era, sq }), xy: (f, r) => { const p = spot(f, r).project(cam), b = canvas.getBoundingClientRect(); return [b.x + (p.x + 1) / 2 * b.width, b.y + (1 - p.y) / 2 * b.height]; } };
+if (new URLSearchParams(location.search).has('debug')) window.__l = { setView: v => { setView(v, true); draw(); }, show: i => { show(i, true); draw(); }, play: (k, e) => { era = e ?? era; play(k, true); draw(); }, solo, group, step, scene, cam, orbit, look, gl, draw, at: () => ({ at, kind, era, sq }), xy: (f, r) => { const p = spot(f, r).project(cam), b = canvas.getBoundingClientRect(); return [b.x + (p.x + 1) / 2 * b.width, b.y + (1 - p.y) / 2 * b.height]; } };

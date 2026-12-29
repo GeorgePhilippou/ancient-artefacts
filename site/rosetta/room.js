@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
+import { closer } from '../closer.js';
 import { W, H, OUTLINE } from './shape.js';
 import { SCRIPTS, EDGE, WORDS } from './text.js';
 import { DECREE } from './decree.js';
@@ -18,8 +19,8 @@ catch { has3D = false; trouble(true); gl = { setPixelRatio() {}, setSize() {}, r
 canvas.addEventListener('webglcontextlost', () => trouble(true)); canvas.addEventListener('webglcontextrestored', () => { trouble(false); dirty = true; });
 $('retry').onclick = () => location.reload();
 gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.toneMapping = THREE.ACESFilmicToneMapping;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 50, 20000), orbit = new OrbitControls(cam, canvas);
-orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.minDistance = 350; orbit.maxDistance = 7000; orbit.addEventListener('change', () => dirty = true);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 20, 20000), orbit = new OrbitControls(cam, canvas);
+orbit.enableDamping = !calm; orbit.dampingFactor = .12; orbit.enablePan = false; orbit.maxDistance = 7000; orbit.addEventListener('change', () => dirty = true);
 const key = new THREE.DirectionalLight('#fff4e2', 3.4); key.position.set(-1.1, 1.5, 1.6); const fill = new THREE.DirectionalLight('#dce9ff', 1.1); fill.position.set(1.6, .3, .8);
 const rear = new THREE.DirectionalLight('#fff4e2', 2); rear.position.set(.6, .9, -1.4); scene.add(key, fill, rear, new THREE.AmbientLight('#ffffff', .95));
 
@@ -90,6 +91,7 @@ for (const shape of [body, new THREE.Shape(arch)]) {
 const STAGES = [['Today', 'The stone as it is now: 112 cm tall, with its top and its lower right corner broken away.'], ['Corners filled', 'The sides and lower corner put back. Other copies of the decree give most of the lost words.'], ['Whole stele', 'About 149 cm tall, with 14 or 15 more lines of hieroglyphs. The rounded top and winged disc are guesses.']];
 const VIEWS = { whole: ['Broken to whole', 'rosetta', 'mean'], read: ['Translation', 'rosetta-read', 'read'], sides: ['Side by side', 'rosetta-sides', 'mean'], compare: ['Compare scripts', 'rosetta-compare', 'mean'], code: ['Decode a name', 'rosetta-code', 'story'] };
 const target = new THREE.Vector3();
+const look = closer({ canvas, stage, cam, orbit, scene, calm, min: 110, start: () => camTo = null, reset: () => frame() });
 const flat = () => view === 'code' || view === 'compare' || view === 'sides';
 function frame(now) {
   const w0 = stage.clientWidth, h0 = stage.clientHeight; if (!w0 || !h0) return; const pane = flat() ? 0 : $(view === 'whole' ? 'story' : 'hint').offsetHeight, tan = Math.tan(cam.fov * Math.PI / 360), k = Math.min(1, Math.max(0, era - 1));
@@ -97,14 +99,14 @@ function frame(now) {
   let h = view === 'whole' ? 1123 + (TALL - 1123) * k : 1123, w = 885, dir = view === 'whole' ? [-.42, .13, 1] : [0, .02, 1]; if (view === 'whole') w = 1000; target.set(0, h / 2, 0);
   if (view === 'read' && zoom) { const [n, m] = part[zoom], S = SCRIPTS[zoom], [a, b] = EDGE[zoom](n), x = S.rtl ? b - 180 : a + 180; h = S.pitch * K * (m - n + 10); w = 230; target.set(X(x), Y(S.at((n + m) / 2 | 0, x)), F); }
   const d = Math.max(h / 2 / tan * h0 / Math.max(120, h0 - pane - 56), w / 2 / tan / cam.aspect * 1.06) + (zoom ? 0 : F), pos = new THREE.Vector3(...dir).normalize().multiplyScalar(d).add(target);
-  if (now || calm) { cam.position.copy(pos); orbit.target.copy(target); camTo = null; } else camTo = { pos, target: target.clone() }; dirty = true;
+  look.home(pos, target); if (now || calm) { cam.position.copy(pos); orbit.target.copy(target); camTo = null; } else camTo = { pos, target: target.clone() }; dirty = true;
 }
 function setEra(s) {
   const was = Math.max(0, era - 1), now = Math.max(0, s - 1); era = s; const i = Math.round(s);
   parts.forEach(({ g, mats }, j) => { const k = Math.min(1, Math.max(0, s - j)), q = k * k * (3 - 2 * k); g.visible = q > .01; for (const m of mats) { m.opacity = q; m.depthWrite = q > .98; } g.position.y = j ? (1 - q) * 160 : 0; });
   $('era').value = s; $('era').setAttribute('aria-valuetext', STAGES[i][0]); if ($('say').dataset.i !== String(i)) { $('say').dataset.i = i; $('say').textContent = STAGES[i][1]; }
   root.querySelectorAll('#stops button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  if (view === 'whole' && was !== now) { const dy = (now - was) * (TALL - 1123) / 2, f = (1123 + (TALL - 1123) * now) / (1123 + (TALL - 1123) * was); for (const c of [{ pos: cam.position, target: orbit.target }, camTo].filter(Boolean)) { c.pos.sub(c.target).multiplyScalar(f); c.target.y += dy; c.pos.add(c.target); } }
+  if (view === 'whole' && was !== now) { const dy = (now - was) * (TALL - 1123) / 2, f = (1123 + (TALL - 1123) * now) / (1123 + (TALL - 1123) * was); look.grow(f, dy); for (const c of [{ pos: cam.position, target: orbit.target }, camTo].filter(Boolean)) { c.pos.sub(c.target).multiplyScalar(f); c.target.y += dy; c.pos.add(c.target); } }
   dirty = true;
 }
 const showTab = k => { for (const x of ['mean', 'read', 'story', 'notes']) { $('tab-' + x).setAttribute('aria-selected', x === k); $('p-' + x).hidden = x !== k; } root.querySelector('aside').scrollTop = 0; };
@@ -169,7 +171,7 @@ const game = crack($('crack'));
 /* loop */
 let barKey = '', prev = performance.now();
 function draw() {
-  gl.render(scene, cam); const px = stage.clientHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.position.distanceTo(orbit.target) - (zoom ? 0 : F))), mm = [500, 200, 100, 50, 20, 10].find(m => m * px <= 170) ?? 10, k = mm + ' ' + Math.round(mm * px);
+  gl.render(scene, cam); const px = stage.clientHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.position.distanceTo(orbit.target) - (zoom ? 0 : F * look.part()))), mm = [500, 200, 100, 50, 20, 10].find(m => m * px <= 170) ?? 10, k = mm + ' ' + Math.round(mm * px);
   if (k !== barKey) { barKey = k; $('scale').firstElementChild.style.width = mm * px + 'px'; $('scale').lastElementChild.textContent = mm / 10 + ' cm'; }
 }
 canvas.addEventListener('pointerdown', () => camTo = null);
@@ -179,7 +181,7 @@ function tick(now) {
   requestAnimationFrame(tick); if (!root.isConnected) { prev = now; return; } const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   if (eraTo !== null) { const d = eraTo - era, st = dt * .9; setEra(Math.abs(d) <= st ? eraTo : era + Math.sign(d) * st); if (era === eraTo) eraTo = null; }
   if (camTo) { const k = 1 - Math.exp(-dt * 5); cam.position.lerp(camTo.pos, k); orbit.target.lerp(camTo.target, k); if (cam.position.distanceTo(camTo.pos) < 1.5) camTo = null; dirty = true; }
-  orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
+  look.tick(dt); orbit.update(); if (dirty && !flat()) { dirty = false; draw(); }
 }
 $('stops').children[0] && setEra(0); setView(Object.keys(VIEWS).find(k => VIEWS[k][1] === location.hash.slice(1)) ?? 'whole', true); size(); requestAnimationFrame(tick);
-if (new URLSearchParams(location.search).has('debug')) window.__r = { setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); draw(); }, choose, setChalk, game, cam, orbit, draw, scene, stone, stele, PARTS };
+if (new URLSearchParams(location.search).has('debug')) window.__r = { setView: v => { setView(v, true); draw(); }, setEra: s => { setEra(s); draw(); }, choose, setChalk, game, cam, orbit, look, draw, scene, stone, stele, PARTS };
