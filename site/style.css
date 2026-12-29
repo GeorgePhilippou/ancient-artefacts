@@ -130,3 +130,5 @@ main:has(:is(#compare,#sides):not([hidden])){grid-template-columns:minmax(0,1fr)
 .scroller+p{margin-top:12px}@media(max-width:860px){main:has(#play:not([hidden])){grid-template-rows:72% minmax(0,1fr)}}
 @media(min-width:1300px){#hall header,#shelf-note{padding-left:max(24px,calc(50% - 696px));padding-right:max(24px,calc(50% - 696px))}}
 #museum{padding-left:0}#museum a:first-child{position:sticky;left:0;z-index:1;background:#000;padding-left:max(24px,env(safe-area-inset-left));padding-right:14px;border-right:1px solid #3d3d3d}@media(max-width:600px){#museum a:first-child{padding-left:max(16px,env(safe-area-inset-left));padding-right:12px}}
+/* set places, because browser extensions add their own elements to the page and would push these into the wrong rows */
+#museum{grid-area:1/1}#hall,#time,#room{grid-area:2/1}

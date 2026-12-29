@@ -17,6 +17,11 @@ for(const [n,w,h] of [['mac',1440,900],['ipad',834,1210],['ipadL',1210,834],['ph
   await home.click();await p.waitForTimeout(150);assert(await p.isVisible('#hall'));assert.equal(await home.textContent(),'Ancient artefacts');assert.equal(await p.$eval('#museum',e=>e.scrollLeft),0);assert(Math.abs(await p.$eval('#hall',e=>e.scrollTop)-y)<2,n+k+' lost its place');
  }
  await p.screenshot({path:`${out}/b-${n}-hall.png`});
+ // elements that browser extensions add must not move the bar or the page
+ const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#museum,#hall,#time,#room')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.height].map(Math.round).join('+')}).join(' '));
+ for(const k of ['gallery','lewis-sides','ur','timeline']){await p.evaluate(k=>{location.hash=k},k);await p.waitForTimeout(700);const was=await rows();
+  await p.evaluate(()=>{for(const m of ['prepend','append'])for(const t of ['div','x-ext']){const d=document.createElement(t);d.className='ext';document.body[m](d)}});await p.waitForTimeout(100);assert.equal(await rows(),was,n+k+' moved by an added element');
+  if(k==='lewis-sides')await p.screenshot({path:`${out}/x-${n}.png`});await p.evaluate(()=>document.querySelectorAll('.ext').forEach(e=>e.remove()))}
  // leaving before a room has loaded must not break it: go in and straight out, then come back
  for(const [k,v] of [['then','__m'],['rosetta','__r'],['phaistos','__p'],['ur','__u'],['lewis','__l']]){
   await p.goto('about:blank');await p.goto(`http://localhost:${srv.address().port}/?debug`);await p.evaluate(k=>{location.hash=k;setTimeout(()=>location.hash='gallery',30)},k);
